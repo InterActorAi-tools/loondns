@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h1>Sign in</h1>
+<p class="sub">Sign in to claim names and manage your dynamic DNS.</p>
+
+<div class="card" style="max-width:420px">
+  {% if settings.github_enabled %}
+    <a class="btn" style="width:100%;text-align:center" href="/auth/github">Continue with GitHub</a>
+  {% endif %}
+
+  {% if settings.dev_login %}
+    {% if settings.github_enabled %}<p class="muted" style="text-align:center;margin:16px 0 8px">or</p>{% endif %}
+    <form method="post" action="/auth/dev">
+      <label class="muted" style="font-size:.85rem">Dev login (local only)</label>
+      <div class="row tight" style="margin-top:6px">
+        <input class="grow" type="text" name="username" placeholder="username" autofocus>
+        <button class="btn ghost" type="submit">Enter</button>
+      </div>
+    </form>
+    <p class="muted" style="font-size:.78rem;margin-top:10px">Dev login is enabled. Disable it
+      (<code>LOONDNS_DEV_LOGIN=0</code>) before going public.</p>
+  {% elif not settings.github_enabled %}
+    <p class="muted">No login method is configured. Set GitHub OAuth credentials or enable dev login.</p>
+  {% endif %}
+</div>
+{% endblock %}

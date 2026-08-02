@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Check a name{% endblock %}
+{% block content %}
+<h1>Check a name</h1>
+<p class="sub">See what LoonDNS currently serves for any <code>*.{{ settings.base_domain }}</code> name — a quick way
+   to confirm your update landed.</p>
+
+<div class="card">
+  <form method="get" action="/check" class="row tight">
+    <input class="grow" type="text" name="name" value="{{ name }}" placeholder="yourname" autofocus>
+    <span class="muted" style="white-space:nowrap">.{{ settings.base_domain }}</span>
+    <button class="btn" type="submit">Check</button>
+  </form>
+</div>
+
+{% if result %}
+  {% if result.error %}
+    <div class="card"><span class="muted">{{ result.error }}</span></div>
+  {% elif not result.exists %}
+    <div class="card">
+      <b class="fqdn">{{ result.fqdn }}</b>
+      <p class="muted" style="margin:8px 0 0">Not found (NXDOMAIN) — this name isn't registered, or has no records yet.</p>
+    </div>
+  {% else %}
+    <div class="card">
+      <b class="fqdn" style="font-size:1.05rem">{{ result.fqdn }}</b>
+      <table style="margin-top:12px">
+        <tr><th>Type</th><th>Value</th></tr>
+        {% for v in result.a %}<tr><td><span class="pill a">A</span></td><td><code>{{ v }}</code></td></tr>{% endfor %}
+        {% for v in result.aaaa %}<tr><td><span class="pill aaaa">AAAA</span></td><td><code>{{ v }}</code></td></tr>{% endfor %}
+        {% for v in result.txt %}<tr><td><span class="pill txt">TXT</span></td><td><code>_acme-challenge → {{ v }}</code></td></tr>{% endfor %}
+        {% if not result.a and not result.aaaa and not result.txt %}
+          <tr><td colspan="2" class="muted">Name exists but has no A/AAAA/TXT records yet.</td></tr>
+        {% endif %}
+      </table>
+    </div>
+  {% endif %}
+{% endif %}
+
+<p class="muted">Prefer the command line? <code>dig {{ result.fqdn if result and result.fqdn else 'yourname.' ~ settings.base_domain }} +short</code></p>
+{% endblock %}

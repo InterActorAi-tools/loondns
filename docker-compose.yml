@@ -1,0 +1,55 @@
+# Production-ish stack: LoonDNS (DNS + web) behind Caddy (auto-HTTPS),
+# with Postgres. Copy .env.example -> .env first.
+#
+#   docker compose up -d --build
+#
+# DNS (port 53) is published straight to the host; the web app is reached only
+# through Caddy. Point your registrar's NS records at this host's public IP.
+
+services:
+  loondns:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      LOONDNS_DNS_PORT: "53"
+      LOONDNS_WEB_HOST: "0.0.0.0"
+      LOONDNS_DATABASE_URL: "postgresql+psycopg://loondns:${DB_PASSWORD:-loondns}@db/loondns"
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    depends_on:
+      - db
+    # psycopg isn't in the base image; install it at build by uncommenting in
+    # requirements.txt, or keep SQLite by removing the DATABASE_URL override
+    # above and mounting a volume at /data.
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      LOONDNS_DOMAIN: "${LOONDNS_BASE_DOMAIN}"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - loondns
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: loondns
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-loondns}"
+      POSTGRES_DB: loondns
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pg_data:

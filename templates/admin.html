@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+<p class="sub">Abuse response console. Disabling a name makes it resolve as NXDOMAIN immediately.</p>
+
+<h2>Names</h2>
+<form method="get" action="/admin" class="row tight" style="margin-bottom:12px">
+  <input class="grow" type="text" name="q" value="{{ q }}" placeholder="search names…">
+  <button class="btn small ghost">Search</button>
+</form>
+<div class="card">
+  <table>
+    <tr><th>Name</th><th>Owner</th><th>Records</th><th>Status</th><th></th></tr>
+    {% for h in hosts %}
+    <tr>
+      <td class="fqdn">{{ fqdn(h.name) }}</td>
+      <td class="muted">{{ h.owner.username }}</td>
+      <td class="muted">{{ h.records|length }}</td>
+      <td>{% if h.disabled %}<span class="pill off">disabled</span>{% else %}<span class="pill">live</span>{% endif %}</td>
+      <td style="text-align:right">
+        {% if h.disabled %}
+        <form method="post" action="/admin/hosts/{{ h.name }}/enable"><button class="btn small ghost">Enable</button></form>
+        {% else %}
+        <form method="post" action="/admin/hosts/{{ h.name }}/disable"><button class="btn danger small">Disable</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<h2>Users</h2>
+<div class="card">
+  <table>
+    <tr><th>User</th><th>Provider</th><th>Names</th><th>Status</th><th></th></tr>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.username }}{% if u.is_admin %} <span class="pill a">admin</span>{% endif %}</td>
+      <td class="muted">{{ u.provider }}</td>
+      <td class="muted">{{ u.hosts|length }}</td>
+      <td>{% if u.is_banned %}<span class="pill off">banned</span>{% else %}<span class="pill">active</span>{% endif %}</td>
+      <td style="text-align:right">
+        {% if u.is_banned %}
+        <form method="post" action="/admin/users/{{ u.id }}/unban"><button class="btn small ghost">Unban</button></form>
+        {% elif not u.is_admin %}
+        <form method="post" action="/admin/users/{{ u.id }}/ban"><button class="btn danger small">Ban</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<h2>Recent activity</h2>
+<div class="card">
+  <table>
+    <tr><th>When</th><th>Action</th><th>Name</th><th>Detail</th><th>IP</th></tr>
+    {% for e in events %}
+    <tr>
+      <td class="muted">{{ e.created_at.strftime('%m-%d %H:%M') if e.created_at else '' }}</td>
+      <td><code>{{ e.action }}</code></td>
+      <td class="muted">{{ e.host }}</td>
+      <td class="muted">{{ e.detail }}</td>
+      <td class="muted">{{ e.ip }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}FAQ{% endblock %}
+{% block description %}Frequently asked questions about LoonDNS free dynamic DNS: how it works, router setup, IPv6, wildcards, Let's Encrypt wildcard certificates, limits and privacy.{% endblock %}
+{% block content %}
+<h1>FAQ</h1>
+<p class="sub">Everything people usually ask about LoonDNS.</p>
+
+<div class="card">
+  <h3>What is LoonDNS?</h3>
+  <p class="muted">Free dynamic DNS. You claim a name like <code>you.{{ settings.base_domain }}</code> and point it
+     at your home/server IP — which LoonDNS keeps up to date even as your ISP changes it. Great for self-hosting,
+     remote access, homelabs, and getting HTTPS certs on a changing IP.</p>
+</div>
+
+<div class="card">
+  <h3>How is it different from DuckDNS?</h3>
+  <ul class="muted" style="margin:6px 0 0">
+    <li>Up to <b>{{ settings.max_hosts_per_user }} names</b> per account, each with A, AAAA <b>and wildcard</b>.</li>
+    <li>Speaks <b>three protocols</b>: DuckDNS-compatible, standard <b>dyndns2</b> (routers/ddclient), and a clean REST API.</li>
+    <li><b>First-class Let's Encrypt</b> wildcard certs via DNS-01.</li>
+    <li>Self-hosted on its own authoritative servers — no third-party DNS in the path.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>Is it really free?</h3>
+  <p class="muted">Yes. No cost, no ads. It runs on modest infrastructure; please don't abuse it so it can stay free
+     for everyone.</p>
+</div>
+
+<div class="card">
+  <h3>How do I keep my IP updated?</h3>
+  <p class="muted">Point any dynamic-DNS client at us, or run a one-line cron. The <a href="/install">setup guide</a>
+     has copy-paste configs for routers, ddclient, OpenWrt, pfSense, Synology, Docker, Windows and more. Full details
+     in the <a href="/spec">API spec</a>.</p>
+</div>
+
+<div class="card">
+  <h3>Does my router work with it?</h3>
+  <p class="muted">Almost certainly — LoonDNS implements the <b>dyndns2</b> protocol. In your router's Dynamic DNS
+     settings pick a custom/dyndns provider, set the server to <code>{{ settings.base_domain }}</code>, username to
+     anything, and password to your token.</p>
+</div>
+
+<div class="card">
+  <h3>Does it support IPv6 and wildcards?</h3>
+  <p class="muted">Yes to both. Set an AAAA by passing an IPv6 address, and <code>*.yourname.{{ settings.base_domain }}</code>
+     automatically resolves to your name's address.</p>
+</div>
+
+<div class="card">
+  <h3>Can I get a wildcard TLS certificate?</h3>
+  <p class="muted">Yes. LoonDNS serves the <code>_acme-challenge</code> TXT record, so Let's Encrypt DNS-01 (including
+     wildcard <code>*.yourname</code> certs) works. Set the TXT via the API during issuance — see the <a href="/spec">spec</a>.</p>
+</div>
+
+<div class="card">
+  <h3>How fast do changes take effect?</h3>
+  <p class="muted">Records use a {{ settings.default_ttl }}-second TTL, so a new IP is visible on the next query,
+     with at most ~{{ settings.default_ttl }}s of downstream resolver caching.</p>
+</div>
+
+<div class="card">
+  <h3>What can I point a name at? Any rules?</h3>
+  <p class="muted">A, AAAA and TXT records only. Don't use names for phishing, malware, or impersonating brands —
+     see the <a href="/terms">acceptable-use policy</a>. Abuse gets a name disabled fast; report it at
+     <a href="/abuse">/abuse</a>.</p>
+</div>
+
+<div class="card">
+  <h3>Is my data private?</h3>
+  <p class="muted">We store your account identity, your names and records, and the source IP of updates — only to run
+     the service and handle abuse. We don't sell it. See <a href="/terms">the policy</a>.</p>
+</div>
+{% endblock %}

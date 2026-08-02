@@ -1,0 +1,22 @@
+# Second nameserver (ns2) — a DNS-only LoonDNS node.
+#
+# It serves the SAME zone as the primary by reading the SAME Postgres over a
+# private WireGuard link (see second-nameserver.md). No web, no OAuth, no local
+# DB — just the authoritative DNS listener on :53.
+#
+#   docker compose -f docker-compose.ns2.yml up -d --build
+#
+# Requires .env.ns2 (copy the zone-relevant vars from the primary's .env and set
+# LOONDNS_DATABASE_URL to the primary's Postgres across the WireGuard tunnel).
+
+services:
+  loondns-dns:
+    build: .
+    restart: unless-stopped
+    env_file: .env.ns2
+    environment:
+      LOONDNS_DNS_PORT: "53"
+    command: ["python", "-m", "loondns", "dns"]
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"

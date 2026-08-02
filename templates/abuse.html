@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Report abuse{% endblock %}
+{% block content %}
+<h1>Report abuse</h1>
+<p class="sub">Seeing a {{ settings.base_domain }} name used for something bad? Tell us.</p>
+
+<div class="card">
+  <p>Email <a href="mailto:{{ settings.abuse_email }}">{{ settings.abuse_email }}</a>
+     with the offending name and what it's doing (a link, headers, or a short
+     description). We act on credible reports fast — a name can be taken down in
+     seconds.</p>
+
+  <p class="muted">Please include:</p>
+  <ul class="muted">
+    <li>The full name, e.g. <code>something.{{ settings.base_domain }}</code></li>
+    <li>What you observed (phishing page, malware, spam source…)</li>
+    <li>A timestamp and any evidence you can share</li>
+  </ul>
+
+  <p class="muted">We don't publish reporter details. Thanks for helping keep the
+     service clean — it's the difference between this staying free and getting
+     blocklisted for everyone.</p>
+</div>
+{% endblock %}

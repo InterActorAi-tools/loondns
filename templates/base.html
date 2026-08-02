@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LoonDNS{% endblock %} — free dynamic DNS</title>
+  <meta name="description" content="{% block description %}Free dynamic DNS. Point yourname.{{ settings.base_domain }} at your ever-changing home IP — works with your router, ddclient and Let's Encrypt. Unlimited names, wildcard and IPv6 support.{% endblock %}">
+  <link rel="canonical" href="{{ settings.public_url }}{{ request.url.path }}">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#a9663c">
+  {% if settings.google_site_verification %}<meta name="google-site-verification" content="{{ settings.google_site_verification }}">{% endif %}
+
+  <!-- Open Graph / social cards -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LoonDNS">
+  <meta property="og:title" content="{{ self.title() }} — free dynamic DNS">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:url" content="{{ settings.public_url }}{{ request.url.path }}">
+  <meta property="og:image" content="{{ settings.public_url }}/static/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ self.title() }} — free dynamic DNS">
+  <meta name="twitter:description" content="{{ self.description() }}">
+  <meta name="twitter:image" content="{{ settings.public_url }}/static/og-image.png">
+
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🐦</text></svg>">
+</head>
+<body>
+  <header class="site">
+    <a class="brand" href="/">
+      <span class="bridge"></span>
+      <span>LoonDNS</span>
+    </a>
+    <nav>
+      <a class="navlink" href="/install">Setup</a>
+      <a class="navlink" href="/check">Check</a>
+      <a class="navlink" href="/spec">API</a>
+      <a class="navlink" href="/faq">FAQ</a>
+      {% if user %}
+        {% if user.is_admin %}<a href="/admin">Admin</a>{% endif %}
+        <span class="who">{{ user.username }}</span>
+        <a class="btn ghost" href="/logout">Sign out</a>
+      {% else %}
+        <a class="btn" href="/login">Sign in</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% if flashes %}
+  <div class="flashes">
+    {% for f in flashes %}<div class="flash {{ f.kind }}">{{ f.message }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site">
+    <span>LoonDNS — dynamic DNS that always finds its way home.</span>
+    <span class="footlinks">
+      <a href="/install">Setup</a> · <a href="/check">Check</a> · <a href="/spec">API</a> ·
+      <a href="/faq">FAQ</a> · <a href="/status">Status</a> ·
+      <a href="/terms">Terms</a> · <a href="/abuse">Abuse</a>
+    </span>
+  </footer>
+</body>
+</html>

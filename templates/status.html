@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Status{% endblock %}
+{% block content %}
+<h1>Service status</h1>
+<p class="sub">Live health of the LoonDNS platform.</p>
+
+<div class="features" style="margin-top:0">
+  <div class="feature">
+    <b>Authoritative DNS</b>
+    <span class="{{ 'okdot' if dns_ok else 'errdot' }}">{{ 'Operational' if dns_ok else 'Degraded' }}</span>
+  </div>
+  <div class="feature">
+    <b>Web &amp; API</b>
+    <span class="okdot">Operational</span>
+  </div>
+  <div class="feature">
+    <b>Nameservers</b>
+    <span class="muted">{{ settings.ns1 }}<br>{{ settings.ns2 }}</span>
+  </div>
+</div>
+
+<div class="card">
+  <table>
+    <tr><td>Zone</td><td><code>{{ settings.base_domain }}</code></td></tr>
+    <tr><td>Names served</td><td>{{ hosts }}</td></tr>
+    <tr><td>Accounts</td><td>{{ users }}</td></tr>
+    <tr><td>DNS records</td><td>{{ records }}</td></tr>
+    <tr><td>Process uptime</td><td>{{ uptime }}</td></tr>
+    <tr><td>Version</td><td>{{ version }}</td></tr>
+  </table>
+</div>
+<p class="muted">Monitoring your own name? Use the <a href="/check">checker</a> or
+   <code>dig TXT {{ settings.health_name }}.{{ settings.base_domain }}</code> (returns <code>"ok"</code>).</p>
+{% endblock %}

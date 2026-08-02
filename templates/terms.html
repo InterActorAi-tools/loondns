@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Acceptable Use{% endblock %}
+{% block content %}
+<h1>Acceptable Use Policy</h1>
+<p class="sub">Draft — review with a human before you rely on it legally.</p>
+
+<div class="card">
+  <p>{{ settings.base_domain }} provides free dynamic DNS names on a best-effort
+     basis, with no warranty and no uptime guarantee. By using it you agree to
+     the following.</p>
+
+  <h2>You may not</h2>
+  <ul class="muted">
+    <li>Use a name for phishing, malware distribution, command-and-control, or
+        any activity that impersonates another person or organization.</li>
+    <li>Send spam, or point names at hosts that do.</li>
+    <li>Attempt to abuse, overload, or circumvent the rate limits of this
+        service or the DNS infrastructure.</li>
+    <li>Register names that imitate brands or trade names you don't own.</li>
+  </ul>
+
+  <h2>We may</h2>
+  <ul class="muted">
+    <li>Disable any name or suspend any account at our discretion, without
+        notice, in response to abuse.</li>
+    <li>Change or discontinue the service at any time.</li>
+    <li>Remove names that are inactive for an extended period.</li>
+  </ul>
+
+  <h2>Privacy</h2>
+  <p class="muted">We store your account identity (from your OAuth provider),
+     the names you create, their DNS records, and the source IP of updates —
+     only as needed to run the service and respond to abuse. We don't sell it.</p>
+
+  <p>Report abuse: <a href="/abuse">{{ settings.abuse_email }}</a></p>
+</div>
+{% endblock %}

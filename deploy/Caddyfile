@@ -1,0 +1,19 @@
+# Caddy fronts only the web/API. DNS on port 53 bypasses Caddy entirely.
+# Auto-provisions and renews TLS via Let's Encrypt for your domain.
+
+{$LOONDNS_DOMAIN} {
+	encode zstd gzip
+
+	# Security headers.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Caddy sets X-Forwarded-For / -Proto / -Host automatically, which the app
+	# reads for update-source-IP detection.
+	reverse_proxy loondns:8000
+}

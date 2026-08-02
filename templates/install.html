@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}Setup{% endblock %}
+{% block description %}Set up LoonDNS dynamic DNS on any device — routers (dyndns2), ddclient, OpenWrt, pfSense, OPNsense, MikroTik, Ubiquiti, ASUS, Synology, Docker, Home Assistant, Windows and more. Copy-paste configs.{% endblock %}
+{% block content %}
+<style>
+  .pane { display:none; }
+  .pane.active { display:block; }
+  #platform { max-width: 340px; }
+</style>
+
+<h1>Setup guide</h1>
+<p class="sub">Claim a name and grab a token in the <a href="/">dashboard</a>, then pick your platform.
+   Replace <code>YOURNAME</code> and <code>YOUR_TOKEN</code> in every snippet.</p>
+
+<div class="card" style="background:var(--panel-2)">
+  <b>Why does almost everything work?</b>
+  <p class="muted" style="margin:6px 0 0">LoonDNS speaks the standard <b>dyndns2</b> protocol <i>and</i> the DuckDNS URL
+  format, so virtually any device with a “custom / user-defined” Dynamic DNS option can update it. Don't see your exact
+  device? Use the <b>Generic router (dyndns2)</b> settings — they work on most firmware.</p>
+</div>
+
+<div class="row tight" style="margin:14px 0">
+  <label class="muted" for="platform">Platform:</label>
+  <select id="platform">
+    <option value="cron">Linux / macOS (cron)</option>
+    <option value="router">Generic router (dyndns2)</option>
+    <option value="ddclient">ddclient</option>
+    <option value="inadyn">inadyn</option>
+    <option value="openwrt">OpenWrt</option>
+    <option value="pfsense">pfSense</option>
+    <option value="opnsense">OPNsense</option>
+    <option value="mikrotik">MikroTik (RouterOS)</option>
+    <option value="edgeos">Ubiquiti EdgeOS</option>
+    <option value="unifi">UniFi (UDM)</option>
+    <option value="asus">ASUS / Merlin</option>
+    <option value="ddwrt">DD-WRT</option>
+    <option value="tomato">Tomato / FreshTomato</option>
+    <option value="fritzbox">FRITZ!Box</option>
+    <option value="synology">Synology</option>
+    <option value="qnap">QNAP</option>
+    <option value="docker">Docker</option>
+    <option value="homeassistant">Home Assistant</option>
+    <option value="windows">Windows</option>
+    <option value="android">Android (Termux)</option>
+  </select>
+</div>
+
+<div class="card">
+  <div class="pane active" data-p="cron">
+    <h3>Linux / macOS — cron</h3>
+    <p class="muted">Auto-detects your public IP. Runs every 5 minutes.</p>
+    <div class="snippet">cat > ~/loondns-update.sh <<'EOF'
+#!/bin/sh
+curl -fsS "{{ settings.public_url }}/update?domains=YOURNAME&token=YOUR_TOKEN" >/dev/null
+EOF
+chmod +x ~/loondns-update.sh
+( crontab -l 2>/dev/null; echo "*/5 * * * * ~/loondns-update.sh" ) | crontab -</div>
+  </div>
+
+  <div class="pane" data-p="router">
+    <h3>Generic router (dyndns2)</h3>
+    <p class="muted">In your router's Dynamic DNS settings, choose a custom / DynDNS provider:</p>
+    <table>
+      <tr><td>Server / Address</td><td><code>{{ settings.base_domain }}</code></td></tr>
+      <tr><td>Hostname / Domain</td><td><code>YOURNAME</code></td></tr>
+      <tr><td>Username</td><td><code>any</code> (ignored)</td></tr>
+      <tr><td>Password</td><td><code>YOUR_TOKEN</code></td></tr>
+    </table>
+  </div>
+
+  <div class="pane" data-p="ddclient">
+    <h3>ddclient</h3>
+    <p class="muted">Add to <code>/etc/ddclient.conf</code>:</p>
+    <div class="snippet">protocol=dyndns2
+use=web
+server={{ settings.base_domain }}
+ssl=yes
+login=any
+password='YOUR_TOKEN'
+YOURNAME</div>
+  </div>
+
+  <div class="pane" data-p="inadyn">
+    <h3>inadyn</h3>
+    <p class="muted">In <code>/etc/inadyn.conf</code>:</p>
+    <div class="snippet">provider default@{{ settings.base_domain }} {
+    hostname   = YOURNAME
+    username   = any
+    password   = "YOUR_TOKEN"
+    ddns-server = {{ settings.base_domain }}
+    ddns-path   = "/nic/update?hostname=%h&myip=%i"
+}</div>
+  </div>
+
+  <div class="pane" data-p="openwrt">
+    <h3>OpenWrt (ddns-scripts / LuCI)</h3>
+    <p class="muted">Add a service, Provider = <b>custom</b>, update URL:</p>
+    <div class="snippet">https://{{ settings.base_domain }}/update?domains=[DOMAIN]&token=[PASSWORD]&ip=[IP]</div>
+    <p class="muted">Domain = <code>YOURNAME</code>, Username = <code>any</code>, Password = <code>YOUR_TOKEN</code>.</p>
+  </div>
+
+  <div class="pane" data-p="pfsense">
+    <h3>pfSense</h3>
+    <p class="muted">Services → Dynamic DNS → add. Service type <b>Custom</b>:</p>
+    <table>
+      <tr><td>Update URL</td><td><code>https://{{ settings.base_domain }}/update?domains=YOURNAME&token=YOUR_TOKEN&ip=%IP%</code></td></tr>
+      <tr><td>Result Match</td><td><code>OK</code></td></tr>
+    </table>
+  </div>
+
+  <div class="pane" data-p="opnsense">
+    <h3>OPNsense</h3>
+    <p class="muted">Services → Dynamic DNS (os-ddclient) → add, Service = <b>dyndns2 (custom)</b>:</p>
+    <table>
+      <tr><td>Server</td><td><code>{{ settings.base_domain }}</code></td></tr>
+      <tr><td>Username / Password</td><td><code>any</code> / <code>YOUR_TOKEN</code></td></tr>
+      <tr><td>Hostname</td><td><code>YOURNAME.{{ settings.base_domain }}</code></td></tr>
+    </table>
+  </div>
+
+  <div class="pane" data-p="mikrotik">
+    <h3>MikroTik RouterOS</h3>
+    <div class="snippet">/system script add name=loondns source={
+  /tool fetch mode=https keep-result=no \
+    url="https://{{ settings.base_domain }}/update?domains=YOURNAME&token=YOUR_TOKEN"
+}
+/system scheduler add name=loondns interval=5m on-event=loondns</div>
+  </div>
+
+  <div class="pane" data-p="edgeos">
+    <h3>Ubiquiti EdgeOS (EdgeRouter)</h3>
+    <div class="snippet">configure
+set service dns dynamic interface eth0 service custom-loondns host-name YOURNAME
+set service dns dynamic interface eth0 service custom-loondns login any
+set service dns dynamic interface eth0 service custom-loondns password YOUR_TOKEN
+set service dns dynamic interface eth0 service custom-loondns protocol dyndns2
+set service dns dynamic interface eth0 service custom-loondns server {{ settings.base_domain }}
+commit ; save</div>
+  </div>
+
+  <div class="pane" data-p="unifi">
+    <h3>UniFi (UDM / Dream Machine)</h3>
+    <p class="muted">Settings → Internet → Dynamic DNS → Create New:</p>
+    <table>
+      <tr><td>Service</td><td><code>dyndns</code></td></tr>
+      <tr><td>Hostname</td><td><code>YOURNAME</code></td></tr>
+      <tr><td>Username / Password</td><td><code>any</code> / <code>YOUR_TOKEN</code></td></tr>
+      <tr><td>Server</td><td><code>{{ settings.base_domain }}/nic/update?hostname=%h&myip=%i</code></td></tr>
+    </table>
+  </div>
+
+  <div class="pane" data-p="asus">
+    <h3>ASUS / AsusWRT-Merlin</h3>
+    <p class="muted">WAN → DDNS → Server = <b>Custom</b>. On Merlin, enable JFFS custom scripts and add
+       <code>/jffs/scripts/ddns-start</code>:</p>
+    <div class="snippet">#!/bin/sh
+curl -fsS "https://{{ settings.base_domain }}/update?domains=YOURNAME&token=YOUR_TOKEN&ip=$2"
+/sbin/ddns_custom_updated 1</div>
+  </div>
+
+  <div class="pane" data-p="ddwrt">
+    <h3>DD-WRT</h3>
+    <p class="muted">Services → DDNS → DDNS Service = <b>Custom</b>:</p>
+    <table>
+      <tr><td>DYNDNS Server</td><td><code>{{ settings.base_domain }}</code></td></tr>
+      <tr><td>Username / Password</td><td><code>any</code> / <code>YOUR_TOKEN</code></td></tr>
+      <tr><td>Hostname</td><td><code>YOURNAME</code></td></tr>
+      <tr><td>URL</td><td><code>/update?domains=YOURNAME&token=YOUR_TOKEN&ip=</code></td></tr>
+    </table>
+  </div>
+
+  <div class="pane" data-p="tomato">
+    <h3>Tomato / FreshTomato</h3>
+    <p class="muted">Basic → DDNS → Service = <b>Custom URL</b>:</p>
+    <div class="snippet">https://{{ settings.base_domain }}/update?domains=YOURNAME&token=YOUR_TOKEN&ip=@IP</div>
+  </div>
+
+  <div class="pane" data-p="fritzbox">
+    <h3>FRITZ!Box</h3>
+    <p class="muted">Internet → Permit Access → DynDNS → Provider = <b>User-defined</b>:</p>
+    <table>
+      <tr><td>Update URL</td><td><code>https://{{ settings.base_domain }}/update?domains=&lt;domain&gt;&token=&lt;pass&gt;&ip=&lt;ipaddr&gt;</code></td></tr>
+      <tr><td>Domain name</td><td><code>YOURNAME</code></td></tr>
+      <tr><td>Username / Password</td><td><code>any</code> / <code>YOUR_TOKEN</code></td></tr>
+    </table>
+  </div>
+
+  <div class="pane" data-p="synology">
+    <h3>Synology DSM</h3>
+    <p class="muted">Control Panel → External Access → DDNS → <b>Customize provider</b>:</p>
+    <div class="snippet">Query URL: https://{{ settings.base_domain }}/update?domains=__HOSTNAME__&token=__PASSWORD__&ip=__MYIP__</div>
+    <p class="muted">Then add: Hostname = <code>YOURNAME</code>, Username = <code>any</code>, Password = <code>YOUR_TOKEN</code>.</p>
+  </div>
+
+  <div class="pane" data-p="qnap">
+    <h3>QNAP</h3>
+    <p class="muted">QTS's built-in DDNS is closed to custom providers, so run the updater in <b>Container Station</b>
+       (see the Docker option) — it's the most reliable way on QNAP.</p>
+  </div>
+
+  <div class="pane" data-p="docker">
+    <h3>Docker</h3>
+    <div class="snippet">docker run -d --restart unless-stopped --name loondns-updater alpine sh -c \
+  'while true; do wget -qO- "{{ settings.public_url }}/update?domains=YOURNAME&token=YOUR_TOKEN"; sleep 300; done'</div>
+  </div>
+
+  <div class="pane" data-p="homeassistant">
+    <h3>Home Assistant</h3>
+    <p class="muted">In <code>configuration.yaml</code>, then trigger it from a time automation:</p>
+    <div class="snippet">rest_command:
+  loondns_update:
+    url: "{{ settings.public_url }}/update?domains=YOURNAME&token=YOUR_TOKEN"</div>
+  </div>
+
+  <div class="pane" data-p="windows">
+    <h3>Windows (PowerShell + Task Scheduler)</h3>
+    <div class="snippet"># save as C:\loondns\update.ps1
+Invoke-RestMethod "{{ settings.public_url }}/update?domains=YOURNAME&token=YOUR_TOKEN"
+
+# schedule every 5 minutes (run once, as admin):
+schtasks /create /tn LoonDNS /sc minute /mo 5 /tr "powershell -w hidden -File C:\loondns\update.ps1"</div>
+  </div>
+
+  <div class="pane" data-p="android">
+    <h3>Android (Termux)</h3>
+    <div class="snippet">pkg install cronie
+crontab -e
+# add:
+*/5 * * * * curl -fsS "{{ settings.public_url }}/update?domains=YOURNAME&token=YOUR_TOKEN"</div>
+  </div>
+</div>
+
+<p class="muted">Full parameter reference in the <a href="/spec">API spec</a>. Confirm it worked with the
+   <a href="/check">name checker</a>. Questions? <a href="/faq">FAQ</a>.</p>
+
+<script>
+  (function () {
+    var sel = document.getElementById('platform');
+    var panes = document.querySelectorAll('.pane');
+    function show(v) {
+      panes.forEach(function (p) { p.classList.toggle('active', p.dataset.p === v); });
+    }
+    sel.addEventListener('change', function () { show(sel.value); });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block description %}LoonDNS is a free dynamic DNS service. Get a name like yourname.{{ settings.base_domain }}, point it at your changing home IP, and keep it updated from your router, ddclient, or a one-line cron. Wildcard, IPv6 and Let's Encrypt supported.{% endblock %}
+{% block content %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "LoonDNS",
+  "url": "{{ settings.public_url }}/",
+  "description": "Free dynamic DNS with wildcard, IPv6 and Let's Encrypt support."
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "LoonDNS",
+  "applicationCategory": "Dynamic DNS",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "url": "{{ settings.public_url }}/"
+}
+</script>
+<section class="hero">
+  <span class="bridge" style="width:60px;height:26px"></span>
+  <div class="big">Free dynamic DNS,<br><span class="gradient-text">without the compromises</span></div>
+  <p class="sub">Point <code class="fqdn">yourname.{{ settings.base_domain }}</code> at your ever-changing home IP.
+     Works with your router, ddclient, and Let's Encrypt out of the box.</p>
+  <a class="btn" href="/login">Get your name — free</a>
+</section>
+
+<div class="features">
+  <div class="feature"><b>Unlimited names</b><span class="muted">Up to {{ settings.max_hosts_per_user }} per account, each with A, AAAA & wildcard.</span></div>
+  <div class="feature"><b>Any client</b><span class="muted">DuckDNS-compatible, plus standard dyndns2 for routers & ddclient.</span></div>
+  <div class="feature"><b>Wildcard TLS</b><span class="muted">First-class <code>_acme-challenge</code> TXT for Let's Encrypt DNS-01.</span></div>
+  <div class="feature"><b>Fast updates</b><span class="muted">{{ settings.default_ttl }}s TTL. Your new IP is live on the next query.</span></div>
+</div>
+
+<h2>How it works</h2>
+<div class="snippet"># 1. Claim a name in the dashboard, grab your token, then from anywhere:
+curl "{{ settings.public_url }}/update?domains=yourname&token=YOUR_TOKEN&ip=203.0.113.7"
+
+# Or let your router speak dyndns2 — server: {{ settings.base_domain }}, password: YOUR_TOKEN
+#   GET /nic/update?hostname=yourname&myip=&lt;auto&gt;
+
+# 2. It resolves immediately:
+dig yourname.{{ settings.base_domain }} +short</div>
+{% endblock %}

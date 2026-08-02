@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}API Spec{% endblock %}
+{% block description %}LoonDNS update API reference: DuckDNS-compatible /update, standard dyndns2 /nic/update, and a JSON REST API. Parameters, authentication, responses and examples.{% endblock %}
+{% block content %}
+<h1>API specification</h1>
+<p class="sub">Three ways to update a record — pick whichever your tool already speaks.
+   Base URL <code>{{ settings.public_url }}</code>. All endpoints are HTTPS.</p>
+
+<div class="card">
+  <h3>Authentication</h3>
+  <p class="muted" style="margin:8px 0 0">Every update needs a <b>token</b> (create one in the
+  <a href="/">dashboard</a> or CLI). Tokens are either <b>host-scoped</b> (can change one name) or
+  <b>account-wide</b> (any of your names). Pass it as a query param, HTTP Basic password, or Bearer header
+  depending on the endpoint below.</p>
+</div>
+
+<h2>1 · DuckDNS-compatible &nbsp;<span class="pill a">GET /update</span></h2>
+<p class="muted">Drop-in compatible with DuckDNS clients — just change the host to <code>{{ settings.base_domain }}</code>.</p>
+<div class="card">
+  <table>
+    <tr><th>Param</th><th>Required</th><th>Meaning</th></tr>
+    <tr><td><code>domains</code></td><td>yes</td><td>Comma-separated name(s), the label only (e.g. <code>home</code>).</td></tr>
+    <tr><td><code>token</code></td><td>yes</td><td>Your update token.</td></tr>
+    <tr><td><code>ip</code></td><td>no</td><td>IPv4 to set. Omit to auto-detect from your source IP.</td></tr>
+    <tr><td><code>ipv6</code></td><td>no</td><td>IPv6 (AAAA) to set.</td></tr>
+    <tr><td><code>txt</code></td><td>no</td><td>Set the <code>_acme-challenge</code> TXT (for Let's Encrypt).</td></tr>
+    <tr><td><code>clear</code></td><td>no</td><td><code>true</code> clears the record (with <code>txt</code>, clears the TXT).</td></tr>
+    <tr><td><code>verbose</code></td><td>no</td><td><code>true</code> returns extra lines (IP + UPDATED/NOCHANGE).</td></tr>
+  </table>
+  <p class="muted" style="margin:12px 0 6px">Responses: <code>OK</code> on success, <code>KO</code> on failure.</p>
+  <div class="snippet">curl "{{ settings.public_url }}/update?domains=home&token=YOUR_TOKEN&ip=203.0.113.7"
+# auto-detect your public IP (no ip= param):
+curl "{{ settings.public_url }}/update?domains=home&token=YOUR_TOKEN"</div>
+</div>
+
+<h2>2 · dyndns2 &nbsp;<span class="pill aaaa">GET /nic/update</span></h2>
+<p class="muted">The standard protocol routers, ddclient, OPNsense and pfSense already speak.</p>
+<div class="card">
+  <table>
+    <tr><th>Param</th><th>Required</th><th>Meaning</th></tr>
+    <tr><td><code>hostname</code></td><td>yes</td><td>Name label (or full FQDN).</td></tr>
+    <tr><td><code>myip</code></td><td>no</td><td>IP(s) to set, comma-separated v4/v6. Omit to auto-detect.</td></tr>
+  </table>
+  <p class="muted" style="margin:12px 0 6px">Auth: HTTP Basic (any username, password = token) or <code>?token=</code>.
+     Responses: <code>good &lt;ip&gt;</code>, <code>nochg &lt;ip&gt;</code>, <code>nohost</code>, <code>badauth</code>,
+     <code>notfqdn</code>, <code>abuse</code>, <code>911</code>.</p>
+  <div class="snippet">curl -u "any:YOUR_TOKEN" "{{ settings.public_url }}/nic/update?hostname=home&myip=203.0.113.7"</div>
+</div>
+
+<h2>3 · REST &nbsp;<span class="pill txt">/api/v1</span></h2>
+<p class="muted">Clean JSON API. Auth: <code>Authorization: Bearer YOUR_TOKEN</code>.</p>
+<div class="card">
+  <table>
+    <tr><th>Method &amp; path</th><th>Does</th></tr>
+    <tr><td><code>GET /api/v1/whoami</code></td><td>Token owner &amp; scope.</td></tr>
+    <tr><td><code>GET /api/v1/hosts</code></td><td>List your names &amp; records.</td></tr>
+    <tr><td><code>POST /api/v1/hosts</code></td><td>Create a name. Body <code>{"name":"home"}</code> (account token).</td></tr>
+    <tr><td><code>PUT /api/v1/hosts/{name}/ip</code></td><td>Set A/AAAA. Body <code>{"ip":"203.0.113.7"}</code>.</td></tr>
+    <tr><td><code>PUT /api/v1/hosts/{name}/txt</code></td><td>Set/clear ACME TXT. Body <code>{"value":"..."}</code> (null clears).</td></tr>
+  </table>
+  <div class="snippet">curl -X PUT "{{ settings.public_url }}/api/v1/hosts/home/ip" \
+     -H "Authorization: Bearer YOUR_TOKEN" \
+     -d '{"ip":"203.0.113.7"}'</div>
+</div>
+
+<h2>Records &amp; behaviour</h2>
+<div class="card">
+  <ul class="muted" style="margin:0">
+    <li><b>Types:</b> A, AAAA, TXT. (Address family is auto-detected when you set an IP.)</li>
+    <li><b>Wildcard:</b> <code>*.home.{{ settings.base_domain }}</code> resolves to <code>home</code>'s address automatically.</li>
+    <li><b>Let's Encrypt:</b> set the TXT and it's served at <code>_acme-challenge.&lt;name&gt;.{{ settings.base_domain }}</code> for DNS-01.</li>
+    <li><b>TTL:</b> {{ settings.default_ttl }}s — updates are live on the next query.</li>
+    <li><b>Rate limits:</b> {{ settings.updates_per_minute }} updates/min per name.</li>
+  </ul>
+</div>
+<p class="muted">See the <a href="/install">setup guide</a> for copy-paste configs, or the <a href="/faq">FAQ</a>.</p>
+{% endblock %}

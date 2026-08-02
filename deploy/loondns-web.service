@@ -1,0 +1,24 @@
+# /etc/systemd/system/loondns-web.service
+# Web + API only. Put Caddy (or nginx) in front for TLS.
+[Unit]
+Description=LoonDNS dynamic DNS - web/API
+After=network.target
+
+[Service]
+Type=simple
+User=loondns
+Group=loondns
+WorkingDirectory=/opt/loondns
+EnvironmentFile=/opt/loondns/.env
+Environment=LOONDNS_WEB_HOST=127.0.0.1
+ExecStart=/opt/loondns/.venv/bin/python -m loondns web
+Restart=on-failure
+RestartSec=2
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/loondns
+
+[Install]
+WantedBy=multi-user.target

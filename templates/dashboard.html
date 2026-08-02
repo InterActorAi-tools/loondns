@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Your names</h1>
+<p class="sub">{{ hosts|length }} of {{ settings.max_hosts_per_user }} names used.</p>
+
+{% if new_secret %}
+<div class="card" style="border-color:#2b4f7a">
+  <b>Token for {% if new_secret.host %}<span class="fqdn">{{ fqdn(new_secret.host) }}</span>{% else %}your account{% endif %}</b>
+  <p class="muted" style="margin:6px 0">Copy it now — it is not stored in plaintext and won't be shown again.</p>
+  <div class="secret">{{ new_secret.secret }}</div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Claim a new name</h3>
+  <form method="post" action="/hosts" style="margin-top:12px">
+    <div class="row">
+      <div class="grow">
+        <div class="row tight" style="flex-wrap:nowrap">
+          <input type="text" name="name" placeholder="yourname" required>
+          <span class="muted" style="white-space:nowrap">.{{ settings.base_domain }}</span>
+        </div>
+      </div>
+      <input class="grow" type="text" name="ip" placeholder="initial IP (optional)">
+      <button class="btn" type="submit">Create</button>
+    </div>
+  </form>
+</div>
+
+{% for h in hosts %}
+<div class="card">
+  <div class="spread">
+    <div>
+      <span class="fqdn" style="font-size:1.05rem">{{ fqdn(h.name) }}</span>
+      {% if h.disabled %}<span class="pill off">disabled</span>{% endif %}
+    </div>
+    <form method="post" action="/hosts/{{ h.name }}/delete" onsubmit="return confirm('Delete {{ fqdn(h.name) }}?')">
+      <button class="btn danger small" type="submit">Delete</button>
+    </form>
+  </div>
+
+  <div class="row tight" style="margin:12px 0">
+    {% set a = h.records | selectattr('rtype','equalto','A') | map(attribute='content') | list %}
+    {% set aaaa = h.records | selectattr('rtype','equalto','AAAA') | map(attribute='content') | list %}
+    {% set txt = h.records | selectattr('rtype','equalto','TXT') | list %}
+    {% if a %}<span class="pill a">A {{ a|join(', ') }}</span>{% endif %}
+    {% if aaaa %}<span class="pill aaaa">AAAA {{ aaaa|join(', ') }}</span>{% endif %}
+    {% if txt %}<span class="pill txt">TXT ×{{ txt|length }}</span>{% endif %}
+    {% if not h.records %}<span class="muted" style="font-size:.85rem">no records yet</span>{% endif %}
+  </div>
+
+  <div class="row" style="align-items:flex-start">
+    <form class="grow" method="post" action="/hosts/{{ h.name }}/ip">
+      <label class="muted" style="font-size:.8rem">Set IP (A / AAAA auto-detected)</label>
+      <div class="row tight" style="margin-top:4px;flex-wrap:nowrap">
+        <input type="text" name="ip" placeholder="203.0.113.7 or 2001:db8::1" required>
+        <button class="btn small" type="submit">Set</button>
+      </div>
+    </form>
+    <form class="grow" method="post" action="/hosts/{{ h.name }}/txt">
+      <label class="muted" style="font-size:.8rem">ACME challenge TXT (blank = clear)</label>
+      <div class="row tight" style="margin-top:4px;flex-wrap:nowrap">
+        <input type="text" name="value" placeholder="_acme-challenge value">
+        <button class="btn small ghost" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <details style="margin-top:14px">
+    <summary class="muted" style="cursor:pointer;font-size:.85rem">Tokens & update snippets</summary>
+    <div style="margin-top:12px">
+      <div class="snippet">curl "{{ settings.public_url }}/update?domains={{ h.name }}&token=YOUR_TOKEN&ip=203.0.113.7"
+
+# dyndns2 (routers / ddclient) — server {{ settings.base_domain }}, user any, pass = token
+curl "{{ settings.public_url }}/nic/update?hostname={{ h.name }}&myip=203.0.113.7" -u "any:YOUR_TOKEN"
+
+# Let's Encrypt DNS-01
+curl -X PUT "{{ settings.public_url }}/api/v1/hosts/{{ h.name }}/txt" -H "Authorization: Bearer YOUR_TOKEN" -d '{"value":"..."}'
+</div>
+      <form method="post" action="/hosts/{{ h.name }}/tokens" class="row tight" style="margin-top:10px">
+        <input class="grow" type="text" name="name" placeholder="token label (e.g. home-router)">
+        <button class="btn small ghost" type="submit">Issue host token</button>
+      </form>
+    </div>
+  </details>
+</div>
+{% else %}
+<p class="muted">No names yet — claim your first one above.</p>
+{% endfor %}
+
+<h2>Account tokens</h2>
+<p class="sub">Account-wide tokens can manage every name you own — handy for the REST API.</p>
+<div class="card">
+  {% if account_tokens %}
+  <table>
+    <tr><th>Label</th><th>Created</th><th>Last used</th><th></th></tr>
+    {% for t in account_tokens %}
+    <tr>
+      <td>{{ t.name }}</td>
+      <td class="muted">{{ t.created_at.strftime('%Y-%m-%d') if t.created_at else '—' }}</td>
+      <td class="muted">{{ t.last_used_at.strftime('%Y-%m-%d %H:%M') if t.last_used_at else 'never' }}</td>
+      <td style="text-align:right">
+        <form method="post" action="/tokens/{{ t.id }}/delete"><button class="btn danger small">Revoke</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted" style="margin:0">No account tokens yet.</p>{% endif %}
+  <form method="post" action="/tokens" class="row tight" style="margin-top:14px">
+    <input class="grow" type="text" name="name" placeholder="token label (e.g. api)">
+    <button class="btn small" type="submit">Issue account token</button>
+  </form>
+</div>
+{% endblock %}
