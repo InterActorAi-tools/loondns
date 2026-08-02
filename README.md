@@ -5,6 +5,21 @@ straight from the application database (no PowerDNS, no zone files, no reload),
 behind a web dashboard and three update protocols. This is the code that runs
 [loondns.com](https://loondns.com).
 
+## LoonDNS vs DuckDNS
+
+| | DuckDNS | **LoonDNS** |
+|---|---|---|
+| Names per account | 5 | **25** (configurable) |
+| Record types | A, AAAA, TXT | A, AAAA, TXT, MX + **wildcard** |
+| Update protocols | its own `/update` | **DuckDNS-compatible + dyndns2 + REST** |
+| Router / ddclient | via workarounds | **native dyndns2** |
+| Let's Encrypt DNS-01 | one TXT | **first-class `_acme-challenge`** |
+| Accounts | token only | **GitHub OAuth + scoped tokens** |
+| IPv6 & wildcard | partial | **yes** |
+| Abuse tooling | — | **admin takedowns, bans, audit log** |
+| DNS backend | Route 53 (theirs) | **self-contained, runs anywhere** |
+| Self-hostable | no | **yes — this repo** |
+
 ## What it does
 
 - Authoritative DNS server built on `dnslib`, serving A / AAAA / TXT / MX / NS /
