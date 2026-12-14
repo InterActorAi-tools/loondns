@@ -130,6 +130,42 @@ def cmd_admin(args) -> None:
         print(f"{user.username} admin={user.is_admin}")
 
 
+def cmd_scan(args) -> None:
+    """Check where active names point against Google Safe Browsing; flag matches."""
+    from .config import get_settings
+    from .models import AbuseFlag
+    from .safebrowsing import check_urls
+
+    settings = get_settings()
+    if not settings.safebrowsing_api_key:
+        print("no LOONDNS_SAFEBROWSING_API_KEY set — nothing to scan")
+        return
+
+    with session_scope() as s:
+        hosts = s.query(Host).filter(Host.disabled.is_(False)).all()
+        url_to_host: dict[str, str] = {}
+        for h in hosts:
+            if any(r.rtype in ("A", "AAAA") for r in h.records):
+                for scheme in ("http://", "https://"):
+                    url_to_host[f"{scheme}{h.name}.{settings.base_domain}/"] = h.name
+
+        matches = check_urls(list(url_to_host))
+        new = 0
+        for url, threat in matches.items():
+            host = url_to_host.get(url)
+            if not host:
+                continue
+            dup = (
+                s.query(AbuseFlag)
+                .filter(AbuseFlag.host == host, AbuseFlag.threat == threat, AbuseFlag.resolved.is_(False))
+                .first()
+            )
+            if dup is None:
+                s.add(AbuseFlag(host=host, source="safebrowsing", threat=threat, detail=url[:255]))
+                new += 1
+        print(f"scanned {len(url_to_host)} urls across {len(hosts)} hosts — {len(matches)} matches, {new} new flags")
+
+
 def cmd_list(args) -> None:
     with session_scope() as s:
         if args.what == "users":
@@ -138,6 +174,11 @@ def cmd_list(args) -> None:
         elif args.what == "tokens":
             for t in s.query(Token).order_by(Token.owner_id):
                 print(f"#{t.id} owner={t.owner.username} host={t.host.name if t.host else '*'} name={t.name}")
+        elif args.what == "flags":
+            from .models import AbuseFlag
+
+            for f in s.query(AbuseFlag).filter(AbuseFlag.resolved.is_(False)).order_by(AbuseFlag.id.desc()):
+                print(f"#{f.id} {f.host:24} {f.threat:20} {f.detail}")
         else:  # hosts
             for h in s.query(Host).order_by(Host.name):
                 recs = ", ".join(f"{r.rtype}:{r.content}" for r in h.records) or "-"
@@ -158,7 +199,8 @@ def main(argv: list[str] | None = None) -> None:
     a = sub.add_parser("disable"); a.add_argument("label"); a.add_argument("--reason", default="cli"); a.set_defaults(fn=cmd_disable)
     a = sub.add_parser("enable"); a.add_argument("label"); a.set_defaults(fn=cmd_enable)
     a = sub.add_parser("admin"); a.add_argument("username"); a.add_argument("--revoke", action="store_true"); a.set_defaults(fn=cmd_admin)
-    a = sub.add_parser("list"); a.add_argument("what", nargs="?", choices=["users", "hosts", "tokens"], default="hosts"); a.set_defaults(fn=cmd_list)
+    a = sub.add_parser("list"); a.add_argument("what", nargs="?", choices=["users", "hosts", "tokens", "flags"], default="hosts"); a.set_defaults(fn=cmd_list)
+    a = sub.add_parser("scan"); a.set_defaults(fn=cmd_scan)
 
     args = p.parse_args(argv)
     args.fn(args)

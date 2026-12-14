@@ -4,6 +4,27 @@
 <h1>Admin</h1>
 <p class="sub">Abuse response console. Disabling a name makes it resolve as NXDOMAIN immediately.</p>
 
+{% if flags %}
+<h2>🚩 Flagged for review <span class="pill off">{{ flags|length }}</span></h2>
+<p class="sub">Google Safe Browsing matched where these names point. Review before acting — flags are advisory, nothing was auto-disabled.</p>
+<div class="card" style="border-color:#e6b6aa">
+  <table>
+    <tr><th>Name</th><th>Threat</th><th>Matched URL</th><th></th></tr>
+    {% for f in flags %}
+    <tr>
+      <td class="fqdn">{{ fqdn(f.host) }}</td>
+      <td><span class="pill off">{{ f.threat }}</span></td>
+      <td class="muted" style="word-break:break-all">{{ f.detail }}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <form method="post" action="/admin/hosts/{{ f.host }}/disable" style="display:inline"><button class="btn danger small">Disable</button></form>
+        <form method="post" action="/admin/flags/{{ f.id }}/dismiss" style="display:inline"><button class="btn ghost small">Dismiss</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
 <h2>Names</h2>
 <form method="get" action="/admin" class="row tight" style="margin-bottom:12px">
   <input class="grow" type="text" name="q" value="{{ q }}" placeholder="search names…">

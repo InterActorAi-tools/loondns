@@ -158,6 +158,31 @@ def test_check_and_status():
     assert st.status_code == 200 and "Operational" in st.text
 
 
+def test_safebrowsing_no_key_is_noop():
+    from loondns.safebrowsing import check_urls
+
+    assert check_urls(["http://x.loondns.test/"]) == {}
+
+
+def test_abuse_flag_review_flow():
+    from loondns.db import session_scope
+    from loondns.models import AbuseFlag
+
+    with session_scope() as s:
+        s.add(AbuseFlag(host="scambox", threat="SOCIAL_ENGINEERING", detail="http://scambox.loondns.test/"))
+
+    admin = make_client("admin")
+    page = admin.get("/admin").text
+    assert "scambox" in page and "SOCIAL_ENGINEERING" in page  # shown for review
+
+    with session_scope() as s:
+        fid = s.query(AbuseFlag).filter(AbuseFlag.host == "scambox").first().id
+    r = admin.post(f"/admin/flags/{fid}/dismiss", follow_redirects=False)
+    assert r.status_code == 302
+    with session_scope() as s:
+        assert s.query(AbuseFlag).filter(AbuseFlag.host == "scambox").first().resolved is True
+
+
 def test_ownership_isolation():
     a = make_client("owner1")
     a.post("/hosts", data={"name": "ownedbox", "ip": "203.0.113.77"}, follow_redirects=False)

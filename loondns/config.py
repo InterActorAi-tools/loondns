@@ -61,6 +61,11 @@ class Settings:
         # SEO / verification. google_site_verification renders a <meta> tag for
         # Search Console; apex_txt serves TXT record(s) at the zone apex (for
         # DNS-based verification / SPF / etc). Multiple values separated by '|'.
+        # Google Safe Browsing API key — when set, `manage scan` checks where
+        # names point against Google's phishing/malware lists and FLAGS matches
+        # for admin review (never auto-disables). Empty = scanning is a no-op.
+        self.safebrowsing_api_key: str = _env("LOONDNS_SAFEBROWSING_API_KEY", "")
+
         self.google_site_verification: str = _env("LOONDNS_GOOGLE_SITE_VERIFICATION", "")
         self.apex_txt: list[str] = [t.strip() for t in _env("LOONDNS_APEX_TXT", "").split("|") if t.strip()]
         # Infra TXT at arbitrary in-zone labels, e.g. _psl (Public Suffix List

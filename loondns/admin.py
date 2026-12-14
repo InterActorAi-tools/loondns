@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from . import dnscache
 from .auth import current_user
 from .db import get_session
-from .models import AuditEvent, Host, User
+from .models import AbuseFlag, AuditEvent, Host, User
 from .services import log_event
 from .web import flash, templates, _ctx
 
@@ -39,11 +39,32 @@ def admin_home(request: Request, q: str = "", session: Session = Depends(get_ses
     hosts = hosts_query.limit(200).all()
     users = session.query(User).order_by(User.created_at.desc()).limit(200).all()
     events = session.query(AuditEvent).order_by(AuditEvent.id.desc()).limit(100).all()
+    flags = (
+        session.query(AbuseFlag)
+        .filter(AbuseFlag.resolved.is_(False))
+        .order_by(AbuseFlag.id.desc())
+        .limit(100)
+        .all()
+    )
     return templates.TemplateResponse(
         request,
         "admin.html",
-        _ctx(request, user=admin, hosts=hosts, users=users, events=events, q=q),
+        _ctx(request, user=admin, hosts=hosts, users=users, events=events, flags=flags, q=q),
     )
+
+
+@router.post("/flags/{flag_id}/dismiss")
+def dismiss_flag(flag_id: int, request: Request, session: Session = Depends(get_session)):
+    admin = _require_admin(request, session)
+    if admin is None:
+        return RedirectResponse("/", status_code=302)
+    flag = session.get(AbuseFlag, flag_id)
+    if flag:
+        flag.resolved = True
+        log_event(session, user_id=admin.id, host=flag.host, action="admin.flag.dismiss", detail=flag.threat)
+        flash(request, f"Dismissed flag for {flag.host}.")
+    session.commit()
+    return RedirectResponse("/admin", status_code=302)
 
 
 @router.post("/hosts/{label}/disable")
@@ -56,6 +77,9 @@ def disable_host(label: str, request: Request, reason: str = Form("abuse"), sess
         host.disabled = True
         host.disabled_reason = reason[:255]
         dnscache.bump_generation()  # stop resolving immediately
+        session.query(AbuseFlag).filter(
+            AbuseFlag.host == host.name, AbuseFlag.resolved.is_(False)
+        ).update({AbuseFlag.resolved: True})
         log_event(session, user_id=admin.id, host=host.name, action="admin.disable", detail=reason)
         flash(request, f"Disabled {host.name}.")
     session.commit()

@@ -132,3 +132,19 @@ class AuditEvent(Base):
     detail: Mapped[str] = mapped_column(String(255), default="")
     ip: Mapped[str] = mapped_column(String(64), default="")
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AbuseFlag(Base):
+    """A name surfaced for human review by automated abuse detection.
+
+    Advisory only — nothing is auto-disabled. An admin reviews and decides.
+    """
+    __tablename__ = "abuse_flags"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    host: Mapped[str] = mapped_column(String(63), index=True)   # the label
+    source: Mapped[str] = mapped_column(String(32), default="safebrowsing")
+    threat: Mapped[str] = mapped_column(String(48), default="")  # e.g. SOCIAL_ENGINEERING
+    detail: Mapped[str] = mapped_column(String(255), default="")  # the matched URL
+    resolved: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
