@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Guides{% endblock %}
+{% block description %}LoonDNS setup guides: a free DuckDNS alternative, dynamic DNS for Home Assistant, Synology, pfSense & OPNsense, and more.{% endblock %}
+{% block content %}
+<h1>Guides</h1>
+<p class="sub">Set up free dynamic DNS for your device or use case.</p>
+
+{% for slug, g in guides.items() %}
+<div class="card">
+  <h3 style="margin:0"><a href="/guides/{{ slug }}">{{ g.title }}</a></h3>
+  <p class="muted" style="margin:6px 0 0">{{ g.desc }}</p>
+</div>
+{% endfor %}
+
+<p class="muted" style="margin-top:16px">Don't see your device? The <a href="/install">setup guide</a> covers 20+ clients, and almost anything that speaks dyndns2 works.</p>
+{% endblock %}

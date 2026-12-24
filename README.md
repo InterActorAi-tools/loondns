@@ -7,6 +7,16 @@ straight from the application database (no PowerDNS, no zone files, no reload),
 behind a web dashboard and three update protocols. This is the code that runs
 [loondns.com](https://loondns.com).
 
+## Screenshots
+
+| Landing | Sign in |
+|---|---|
+| [![LoonDNS landing page](docs/images/landing.jpg)](docs/images/landing.jpg) | [![Sign in with GitHub or Google](docs/images/login.jpg)](docs/images/login.jpg) |
+
+Dashboard — claim names, set IPs, and see each name's live health at a glance:
+
+[![LoonDNS dashboard with per-name health](docs/images/dashboard.jpg)](docs/images/dashboard.jpg)
+
 ## LoonDNS vs DuckDNS
 
 | | DuckDNS | **LoonDNS** |
@@ -16,7 +26,7 @@ behind a web dashboard and three update protocols. This is the code that runs
 | Update protocols | its own `/update` | **DuckDNS-compatible + dyndns2 + REST** |
 | Router / ddclient | via workarounds | **native dyndns2** |
 | Let's Encrypt DNS-01 | one TXT | **first-class `_acme-challenge`** |
-| Accounts | token only | **GitHub OAuth + scoped tokens** |
+| Accounts | token only | **GitHub + Google OAuth + scoped tokens** |
 | IPv6 & wildcard | partial | **yes** |
 | Abuse tooling | — | **admin takedowns, bans, audit log** |
 | DNS backend | Route 53 (theirs) | **self-contained, runs anywhere** |

@@ -144,6 +144,24 @@ def test_seo_robots_sitemap_and_meta():
     assert 'property="og:image"' in home and "application/ld+json" in home
 
 
+def test_guides_pages():
+    c = TestClient(app)
+    idx = c.get("/guides")
+    assert idx.status_code == 200 and "DuckDNS" in idx.text
+    g = c.get("/guides/duckdns-alternative")
+    assert g.status_code == 200 and "DuckDNS alternative" in g.text
+    assert c.get("/guides/nope-not-real", follow_redirects=False).status_code == 302
+    assert "/guides/duckdns-alternative" in c.get("/sitemap.xml").text
+
+
+def test_dashboard_name_health_badges():
+    c = make_client("healthuser")
+    c.post("/hosts", data={"name": "livebox", "ip": "203.0.113.9"}, follow_redirects=False)
+    c.post("/hosts", data={"name": "emptybox"}, follow_redirects=False)
+    page = c.get("/").text
+    assert "live" in page and "no IP set" in page
+
+
 def test_ip_echo():
     client = TestClient(app)
     r = client.get("/ip")

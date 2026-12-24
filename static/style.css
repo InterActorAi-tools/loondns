@@ -118,6 +118,7 @@ input:focus, select:focus { outline: none; border-color: var(--accent); box-shad
 .pill.aaaa { color: #7a55a5; border-color: #d6c7e6; background: #f2ecf8; }
 .pill.txt { color: var(--warn); border-color: #e6cf9a; background: #f8f0dc; }
 .pill.off { color: var(--err); border-color: #e6b6aa; background: #f9e7e2; }
+.pill.ok { color: var(--ok); border-color: #bfe0cb; background: #e7f3ea; }
 
 table { width: 100%; border-collapse: collapse; font-size: .88rem; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }

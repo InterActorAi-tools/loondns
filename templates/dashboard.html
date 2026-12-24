@@ -29,26 +29,35 @@
 </div>
 
 {% for h in hosts %}
+{% set a = h.records | selectattr('rtype','equalto','A') | map(attribute='content') | list %}
+{% set aaaa = h.records | selectattr('rtype','equalto','AAAA') | map(attribute='content') | list %}
+{% set txt = h.records | selectattr('rtype','equalto','TXT') | list %}
+{% set has_addr = a or aaaa %}
 <div class="card">
   <div class="spread">
     <div>
       <span class="fqdn" style="font-size:1.05rem">{{ fqdn(h.name) }}</span>
-      {% if h.disabled %}<span class="pill off">disabled</span>{% endif %}
+      {% if h.disabled %}<span class="pill off">⛔ disabled</span>
+      {% elif has_addr %}<span class="pill ok">● live</span>
+      {% else %}<span class="pill txt">⚠ no IP set</span>{% endif %}
     </div>
     <form method="post" action="/hosts/{{ h.name }}/delete" onsubmit="return confirm('Delete {{ fqdn(h.name) }}?')">
       <button class="btn danger small" type="submit">Delete</button>
     </form>
   </div>
 
-  <div class="row tight" style="margin:12px 0">
-    {% set a = h.records | selectattr('rtype','equalto','A') | map(attribute='content') | list %}
-    {% set aaaa = h.records | selectattr('rtype','equalto','AAAA') | map(attribute='content') | list %}
-    {% set txt = h.records | selectattr('rtype','equalto','TXT') | list %}
+  <div class="row tight" style="margin:12px 0 6px">
     {% if a %}<span class="pill a">A {{ a|join(', ') }}</span>{% endif %}
     {% if aaaa %}<span class="pill aaaa">AAAA {{ aaaa|join(', ') }}</span>{% endif %}
     {% if txt %}<span class="pill txt">TXT ×{{ txt|length }}</span>{% endif %}
     {% if not h.records %}<span class="muted" style="font-size:.85rem">no records yet</span>{% endif %}
   </div>
+  <p class="muted" style="font-size:.82rem;margin:0 0 10px">
+    {% if h.disabled %}Disabled by an administrator — not resolving.
+    {% elif has_addr %}Resolving.{% if h.updated_at %} Updated {{ h.updated_at.strftime('%Y-%m-%d %H:%M UTC') }}{% if h.last_update_ip %} from {{ h.last_update_ip }}{% endif %}.{% endif %}
+      LoonDNS only points the name — if your site isn't loading, check your own server is running and the port is forwarded.
+    {% else %}No IP set yet — add one below, or push one from your router/updater.{% endif %}
+  </p>
 
   <div class="row" style="align-items:flex-start">
     <form class="grow" method="post" action="/hosts/{{ h.name }}/ip">
