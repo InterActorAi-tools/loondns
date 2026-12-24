@@ -172,6 +172,27 @@ def install(request: Request):
     return _page(request, "install.html")
 
 
+@router.get("/.well-known/security.txt", response_class=PlainTextResponse)
+def security_txt():
+    """RFC 9116 security.txt. Expires is generated 1 year out so it stays valid."""
+    s = get_settings()
+    base = s.public_url
+    expires = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    body = "\n".join(
+        [
+            f"Contact: mailto:security@{s.base_domain}",
+            f"Contact: mailto:{s.abuse_email}",
+            f"Contact: {base}/abuse",
+            f"Expires: {expires}",
+            "Preferred-Languages: en",
+            f"Canonical: {base}/.well-known/security.txt",
+            f"Policy: {base}/terms",
+            "",
+        ]
+    )
+    return PlainTextResponse(body)
+
+
 # --- SEO: robots + sitemap ----------------------------------------------
 
 # Public, indexable pages (path, change-frequency).

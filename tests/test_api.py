@@ -126,6 +126,10 @@ def test_ops_endpoints():
     for path in ("/spec", "/faq", "/install"):
         r = client.get(path)
         assert r.status_code == 200 and "loondns" in r.text.lower()
+    # RFC 9116 security.txt
+    sec = client.get("/.well-known/security.txt")
+    assert sec.status_code == 200
+    assert "Contact: mailto:security@loondns.test" in sec.text and "Expires:" in sec.text
 
 
 def test_seo_robots_sitemap_and_meta():
