@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ g.title }}{% endblock %}
 {% block description %}{{ g.desc }}{% endblock %}
+{% block og_image %}{{ settings.public_url }}/static/og/{{ slug }}.png{% endblock %}
 {% block content %}
 <p class="muted" style="margin:0 0 8px"><a href="/guides">← all guides</a></p>
 <h1>{{ g.title }}</h1>

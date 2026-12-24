@@ -7,6 +7,12 @@ straight from the application database (no PowerDNS, no zone files, no reload),
 behind a web dashboard and three update protocols. This is the code that runs
 [loondns.com](https://loondns.com).
 
+## Demo
+
+Claim a name, set your IP, and it resolves — in under a minute:
+
+![LoonDNS demo: claim a name, set its IP, and dig resolves it](docs/images/demo.gif)
+
 ## Screenshots
 
 | Landing | Sign in |

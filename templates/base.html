@@ -16,11 +16,11 @@
   <meta property="og:title" content="{{ self.title() }} — free dynamic DNS">
   <meta property="og:description" content="{{ self.description() }}">
   <meta property="og:url" content="{{ settings.public_url }}{{ request.url.path }}">
-  <meta property="og:image" content="{{ settings.public_url }}/static/og-image.png">
+  <meta property="og:image" content="{% block og_image %}{{ settings.public_url }}/static/og-image.png{% endblock %}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ self.title() }} — free dynamic DNS">
   <meta name="twitter:description" content="{{ self.description() }}">
-  <meta name="twitter:image" content="{{ settings.public_url }}/static/og-image.png">
+  <meta name="twitter:image" content="{{ self.og_image() }}">
 
   <link rel="stylesheet" href="/static/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🐦</text></svg>">
