@@ -1,0 +1,17 @@
+# Ready-to-submit entry for awesome-selfhosted-data.
+# NOTE: awesome-selfhosted requires the first RELEASE to be >4 months old.
+# v0.1.0 was tagged 2026-12-24, so submit this on/after ~2027-04-24:
+#   1. fork github.com/awesome-selfhosted/awesome-selfhosted-data
+#   2. add this file as software/loondns.yml
+#   3. open a PR (their CI validates the schema)
+name: LoonDNS
+website_url: https://loondns.com
+source_code_url: https://github.com/InterActorAi-tools/loondns
+description: Dynamic DNS service with its own authoritative nameservers, DuckDNS-compatible/dyndns2/REST update APIs, wildcard and IPv6 records, and Let's Encrypt DNS-01 support.
+licenses:
+  - MIT
+platforms:
+  - Python
+  - Docker
+tags:
+  - DNS
