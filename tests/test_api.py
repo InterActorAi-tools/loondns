@@ -158,6 +158,24 @@ def test_check_and_status():
     assert st.status_code == 200 and "Operational" in st.text
 
 
+def test_google_disabled_redirects_to_login():
+    client = TestClient(app)
+    r = client.get("/auth/google", follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "/login"
+
+
+def test_unique_username_dedupes_and_sanitizes():
+    from loondns.auth import _unique_username
+    from loondns.db import session_scope
+    from loondns.services import get_or_create_user
+
+    with session_scope() as s:
+        get_or_create_user(s, provider="google", provider_id="gsub1", username="dupe", email="")
+    with session_scope() as s:
+        assert _unique_username(s, "dupe") == "dupe-2"          # deduped
+        assert _unique_username(s, "Weird@Name!") == "weirdname"  # sanitized
+
+
 def test_safebrowsing_no_key_is_noop():
     from loondns.safebrowsing import check_urls
 

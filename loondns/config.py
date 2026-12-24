@@ -121,6 +121,10 @@ class Settings:
         self.github_client_id: str = _env("LOONDNS_GITHUB_CLIENT_ID", "")
         self.github_client_secret: str = _env("LOONDNS_GITHUB_CLIENT_SECRET", "")
 
+        # Google OAuth — so people without a GitHub account can sign in too.
+        self.google_client_id: str = _env("LOONDNS_GOOGLE_CLIENT_ID", "")
+        self.google_client_secret: str = _env("LOONDNS_GOOGLE_CLIENT_SECRET", "")
+
         # Dev login lets you sign in as any username without OAuth. NEVER
         # enable in production — it is an open door.
         self.dev_login: bool = _env_bool("LOONDNS_DEV_LOGIN", True)
@@ -136,6 +140,10 @@ class Settings:
     @property
     def github_enabled(self) -> bool:
         return bool(self.github_client_id and self.github_client_secret)
+
+    @property
+    def google_enabled(self) -> bool:
+        return bool(self.google_client_id and self.google_client_secret)
 
 
 @lru_cache
