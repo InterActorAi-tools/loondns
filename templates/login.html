@@ -4,9 +4,12 @@
 <style>
   /* Full-bleed immersive hero (breaks out of main's max-width) */
   .lg-wrap{
-    position:relative; width:100vw; margin-left:calc(-50vw + 50%);
-    min-height:calc(100vh - 128px); overflow:hidden;
-    display:flex; align-items:center; justify-content:center; padding:48px 20px;
+    position:relative; width:100vw;
+    /* span full width AND cancel main's 32px/56px vertical padding so the
+       background meets the header and footer with no cream seam */
+    margin:-32px calc(-50vw + 50%) -56px;
+    min-height:calc(100vh - 66px); overflow:hidden;
+    display:flex; align-items:center; justify-content:center; padding:56px 20px;
   }
   /* Drifting lake-at-dusk mesh background */
   .lg-bg{position:absolute; inset:-20%; z-index:0;
