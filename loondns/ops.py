@@ -172,81 +172,6 @@ def install(request: Request):
     return _page(request, "install.html")
 
 
-# --- SEO guide pages -----------------------------------------------------
-
-GUIDES = {
-    "duckdns-alternative": {
-        "title": "A free, open-source DuckDNS alternative",
-        "desc": "Looking for a DuckDNS alternative? LoonDNS is free and open-source with unlimited names, wildcard & IPv6 records, dyndns2 for routers, and Let's Encrypt DNS-01.",
-        "html": """
-<p>DuckDNS is great, but people look for an alternative when they hit its limits: only 5 subdomains per account, no wildcard records, a single closed-source operator, and no way to run it yourself.</p>
-<p><b>LoonDNS</b> is a free, open-source dynamic DNS service built to go further:</p>
-<ul class="muted">
-  <li><b>Up to 25 names</b> per account (vs 5), each with A, AAAA, TXT <b>and wildcard</b>.</li>
-  <li>Speaks the <b>DuckDNS update URL</b> <i>and</i> standard <b>dyndns2</b> (routers, ddclient, OPNsense) plus a REST API.</li>
-  <li><b>IPv6</b> and first-class <b>Let's Encrypt DNS-01</b> for wildcard certs on a dynamic IP.</li>
-  <li><b>Open source (MIT)</b> — self-host it for your own domain, or use the free instance. Runs on redundant nameservers.</li>
-</ul>
-<p>Migration is painless because the update endpoint is DuckDNS-compatible — point your existing client at <code>loondns.com</code> and change the token:</p>
-<div class="snippet">curl "https://loondns.com/update?domains=YOURNAME&token=YOUR_TOKEN&ip=203.0.113.7"</div>
-""",
-    },
-    "home-assistant": {
-        "title": "Dynamic DNS for Home Assistant",
-        "desc": "Free dynamic DNS for Home Assistant remote access — keep a name pointed at your home IP and get HTTPS with Let's Encrypt. Works via a rest_command or any dyndns2 client.",
-        "html": """
-<p>To reach Home Assistant from outside your network you need a stable name that follows your changing home IP — and ideally HTTPS. LoonDNS gives you both, free.</p>
-<p><b>1.</b> Claim a name (e.g. <code>home</code>) and grab a token in the <a href="/">dashboard</a>. <b>2.</b> Point it at your WAN IP. <b>3.</b> Keep it updated — easiest is a <code>rest_command</code> in <code>configuration.yaml</code> triggered by a time automation:</p>
-<div class="snippet">rest_command:
-  loondns_update:
-    url: "https://loondns.com/update?domains=home&token=YOUR_TOKEN"</div>
-<p>Then use Let's Encrypt <b>DNS-01</b> to get a certificate (including wildcard) for <code>home.loondns.com</code> without opening port 80. Your router's dyndns2 client works too — see the <a href="/install">setup guide</a>.</p>
-""",
-    },
-    "synology": {
-        "title": "Dynamic DNS for a Synology NAS",
-        "desc": "Set up free dynamic DNS on a Synology NAS with a custom DDNS provider so your NAS stays reachable at a fixed name behind a changing IP.",
-        "html": """
-<p>Keep your Synology NAS reachable at a name that follows your home IP, for free. DSM lets you add a custom DDNS provider:</p>
-<p>Control Panel → <b>External Access → DDNS → Add → Customize provider</b>, then set the Query URL:</p>
-<div class="snippet">https://loondns.com/update?domains=__HOSTNAME__&token=__PASSWORD__&ip=__MYIP__</div>
-<p>Save, then add a DDNS entry using that provider: Hostname = your LoonDNS name, Username = anything, Password = your LoonDNS token. DSM will keep the record current. Full details in the <a href="/install">setup guide</a>; parameters in the <a href="/spec">API spec</a>.</p>
-""",
-    },
-    "pfsense-opnsense": {
-        "title": "Dynamic DNS for pfSense and OPNsense",
-        "desc": "Configure free dynamic DNS on pfSense or OPNsense with a custom / dyndns2 provider to keep your firewall's WAN name current automatically.",
-        "html": """
-<p>Run your DDNS updates straight from your firewall. LoonDNS works with both pfSense and OPNsense.</p>
-<p><b>pfSense:</b> Services → Dynamic DNS → Add, Service type <b>Custom</b>:</p>
-<div class="snippet">Update URL:   https://loondns.com/update?domains=YOURNAME&token=YOUR_TOKEN&ip=%IP%
-Result Match: OK</div>
-<p><b>OPNsense:</b> install <i>os-ddclient</i>, add an account with service <b>dyndns2</b>, server <code>loondns.com</code>, username anything, password your token, hostname <code>YOURNAME.loondns.com</code>.</p>
-<p>More clients (OpenWrt, MikroTik, ddclient…) in the <a href="/install">setup guide</a>.</p>
-""",
-    },
-}
-
-
-@router.get("/guides")
-def guides_index(request: Request):
-    return templates.TemplateResponse(
-        request, "guides.html",
-        {"settings": get_settings(), "user": None, "flashes": [], "guides": GUIDES},
-    )
-
-
-@router.get("/guides/{slug}")
-def guide(request: Request, slug: str):
-    g = GUIDES.get(slug)
-    if g is None:
-        return RedirectResponse("/guides", status_code=302)
-    return templates.TemplateResponse(
-        request, "guide.html",
-        {"settings": get_settings(), "user": None, "flashes": [], "g": g, "slug": slug},
-    )
-
-
 @router.get("/.well-known/security.txt", response_class=PlainTextResponse)
 def security_txt():
     """RFC 9116 security.txt. Expires is generated 1 year out so it stays valid."""
@@ -270,11 +195,8 @@ def security_txt():
 
 # --- SEO: robots + sitemap ----------------------------------------------
 
-# Public, indexable pages (path, change-frequency).
-_SITEMAP_PATHS = (
-    ["/", "/install", "/spec", "/faq", "/check", "/status", "/guides", "/terms", "/abuse"]
-    + [f"/guides/{s}" for s in GUIDES]
-)
+# Static public, indexable pages. Blog posts are appended at render time.
+_SITEMAP_PATHS = ["/", "/install", "/spec", "/faq", "/check", "/status", "/guides", "/terms", "/abuse"]
 
 
 @router.get("/robots.txt", response_class=PlainTextResponse)
@@ -295,9 +217,16 @@ def robots():
 
 @router.get("/sitemap.xml")
 def sitemap():
+    from .blog import POSTS
+
     base = get_settings().public_url
-    urls = "".join(
+    parts = [
         f"<url><loc>{base}{p}</loc><changefreq>weekly</changefreq></url>" for p in _SITEMAP_PATHS
-    )
-    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
+    ]
+    for post in POSTS:
+        parts.append(
+            f"<url><loc>{base}/guides/{post['slug']}</loc>"
+            f"<lastmod>{post['date']}</lastmod><changefreq>monthly</changefreq></url>"
+        )
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{"".join(parts)}</urlset>'
     return Response(content=xml, media_type="application/xml")

@@ -1,0 +1,55 @@
+<p class="lead">DuckDNS is a brilliant free service that got a generation of self-hosters started. But it was built deliberately minimal — and once you grow past a few names or want a wildcard, a router-native updater, or a provider you can run yourself, you start looking for an alternative. <b>LoonDNS</b> is that alternative: free, open source, and a good deal more capable.</p>
+
+<h2>Where people outgrow DuckDNS</h2>
+<ul class="muted">
+  <li><b>Five names.</b> DuckDNS caps you at 5 subdomains per account. Fine for one box, tight once you self-host a few things.</li>
+  <li><b>No wildcard.</b> You can't point <code>*.you.duckdns.org</code> at home, so every service needs its own name (and you're back to the 5-name limit).</li>
+  <li><b>Updater quirks.</b> Plenty of routers speak "dyndns2" but not DuckDNS's bespoke URL, so you end up running a script.</li>
+  <li><b>Closed &amp; single-operator.</b> You can't self-host it, and if it's down, you wait.</li>
+</ul>
+
+<h2>How LoonDNS compares</h2>
+<figure class="diagram">
+<svg viewBox="0 0 980 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart: DuckDNS allows 5 names per account, LoonDNS allows 25.">
+  <text x="20" y="40" font-family="Arial" font-size="16" fill="#8a7d70">Names per account</text>
+  <!-- duck -->
+  <text x="20" y="80" font-family="Arial" font-size="15" fill="#3a2e26">DuckDNS</text>
+  <rect x="150" y="66" width="120" height="22" rx="6" fill="#cdbfa6"/>
+  <text x="285" y="83" font-family="Arial" font-size="14" font-weight="bold" fill="#8a7d70">5</text>
+  <!-- loon -->
+  <text x="20" y="128" font-family="Arial" font-size="15" fill="#3a2e26">LoonDNS</text>
+  <rect x="150" y="114" width="600" height="22" rx="6" fill="#a9663c"/>
+  <text x="765" y="131" font-family="Arial" font-size="14" font-weight="bold" fill="#a9663c">25</text>
+</svg>
+<figcaption>Five vs twenty-five names — and each LoonDNS name supports wildcard, IPv6 and TXT.</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table class="compare">
+  <thead><tr><th></th><th>DuckDNS</th><th>LoonDNS</th></tr></thead>
+  <tbody>
+    <tr><td>Names per account</td><td>5</td><td><b>25</b></td></tr>
+    <tr><td>Record types</td><td>A, AAAA, TXT</td><td><b>A, AAAA, TXT, MX + wildcard</b></td></tr>
+    <tr><td>Update protocols</td><td>its own URL</td><td><b>DuckDNS-compatible + dyndns2 + REST</b></td></tr>
+    <tr><td>Routers / ddclient</td><td>workarounds</td><td><b>native dyndns2</b></td></tr>
+    <tr><td>Let's Encrypt DNS-01</td><td>one TXT</td><td><b>first-class, incl. wildcard</b></td></tr>
+    <tr><td>IPv6</td><td>yes</td><td><b>yes</b></td></tr>
+    <tr><td>Open source</td><td>no</td><td><b>yes (MIT)</b></td></tr>
+    <tr><td>Self-hostable</td><td>no</td><td><b>yes — run it for your own domain</b></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Migrating is a one-line change</h2>
+<p>LoonDNS speaks DuckDNS's update URL on purpose, so most people migrate by changing the host and token — nothing else. If you have a script or cron job like this:</p>
+<div class="snippet"># old (DuckDNS)
+curl "https://www.duckdns.org/update?domains=you&token=OLD&ip="
+
+# new (LoonDNS) — same shape, your LoonDNS token
+curl "https://loondns.com/update?domains=you&token=YOUR_TOKEN"</div>
+<p>Routers that only offer "dyndns2" (most of them) work too — set the server to <code>loondns.com</code>, username anything, password your token. Full details in the <a href="/install">setup guide</a>.</p>
+
+<h2>Is LoonDNS reliable?</h2>
+<p>LoonDNS runs two independent authoritative nameservers (<code>ns1</code> and <code>ns2</code>) in different locations, each able to answer on its own, with a short TTL so updates land fast. It's open source, so you can read exactly how it works — or <a href="https://github.com/InterActorAi-tools/loondns">run your own copy</a>. See the live <a href="/status">status page</a> any time.</p>
+
+<p><b>The honest summary:</b> if DuckDNS covers your needs, it's great — keep using it. If you've hit its ceiling, LoonDNS gives you more headroom for free. <a href="/login">Claim a name</a> and try it.</p>

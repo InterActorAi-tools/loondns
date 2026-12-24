@@ -1,0 +1,43 @@
+<p class="lead">Most dynamic DNS services sit on top of a big managed DNS provider. LoonDNS doesn't — it runs its own authoritative DNS server that answers queries straight from the application database. Here's the whole architecture, because it's refreshingly simple.</p>
+
+<h2>No zone files, no reload</h2>
+<p>Traditional DNS means editing zone files and reloading a daemon. LoonDNS skips all of that: when you set an IP in the dashboard, it writes a row to the database, and the DNS server reads from that same database when a query comes in. The change is live on the next lookup — no files, no reload, no propagation dance inside the system.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 980 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture: web dashboard and DNS resolvers both read the same database; ns2 keeps its own synced copy.">
+  <defs><marker id="ah3" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#a9663c"/></marker></defs>
+  <!-- DB center -->
+  <rect x="400" y="120" width="180" height="70" rx="12" fill="#f1e7d6" stroke="#e4d9c4"/>
+  <text x="490" y="150" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#a9663c">Database</text>
+  <text x="490" y="172" text-anchor="middle" font-family="Arial" font-size="12" fill="#8a7d70">names · records</text>
+  <!-- web -->
+  <rect x="80" y="30" width="200" height="64" rx="12" fill="#fff" stroke="#e4d9c4"/>
+  <text x="180" y="58" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#3a2e26">Dashboard + API</text>
+  <text x="180" y="78" text-anchor="middle" font-family="Arial" font-size="12" fill="#8a7d70">you set an IP →</text>
+  <!-- resolver ns1 -->
+  <rect x="80" y="210" width="200" height="64" rx="12" fill="#fff" stroke="#e4d9c4"/>
+  <text x="180" y="238" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#3a2e26">ns1 resolver</text>
+  <text x="180" y="258" text-anchor="middle" font-family="Arial" font-size="12" fill="#8a7d70">answers queries</text>
+  <!-- ns2 -->
+  <rect x="700" y="120" width="200" height="70" rx="12" fill="#fff" stroke="#e4d9c4"/>
+  <text x="800" y="150" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#3a9b8f">ns2 resolver</text>
+  <text x="800" y="172" text-anchor="middle" font-family="Arial" font-size="12" fill="#8a7d70">own synced copy</text>
+
+  <line x1="280" y1="70" x2="420" y2="128" stroke="#a9663c" stroke-width="2.5" marker-end="url(#ah3)"/>
+  <text x="330" y="95" font-family="Arial" font-size="11" fill="#8a7d70">write</text>
+  <line x1="420" y1="178" x2="282" y2="235" stroke="#a9663c" stroke-width="2.5" marker-end="url(#ah3)"/>
+  <text x="330" y="223" font-family="Arial" font-size="11" fill="#8a7d70">read</text>
+  <line x1="580" y1="155" x2="698" y2="155" stroke="#3a9b8f" stroke-width="2.5" marker-end="url(#ah3)"/>
+  <text x="640" y="145" text-anchor="middle" font-family="Arial" font-size="11" fill="#8a7d70">sync</text>
+</svg>
+<figcaption>The dashboard writes; the resolvers read. A second nameserver keeps its own synchronised copy for redundancy.</figcaption>
+</figure>
+
+<h2>Two independent nameservers</h2>
+<p>Delegation lists two nameservers, <code>ns1</code> and <code>ns2</code>, in different locations. <code>ns1</code> reads the primary database directly. <code>ns2</code> keeps its own local copy, refreshed on a short cycle, so it can keep answering even if the primary is unreachable. Either one can satisfy a query on its own — that's the redundancy that makes a DNS service dependable.</p>
+
+<h2>Built to take a beating</h2>
+<p>Because it's authoritative DNS on the public internet, it's hardened: a short-TTL answer cache absorbs query floods, per-source-IP rate limits blunt reflection abuse, and ANY queries are minimised per RFC 8482. Updates are rate-limited too, and every security-relevant action is logged.</p>
+
+<h2>Open source, so you can trust it — or run it</h2>
+<p>All of this is a few thousand lines of readable Python (FastAPI + dnslib + SQLAlchemy). You can <a href="https://github.com/InterActorAi-tools/loondns">read the whole thing</a>, file issues, or self-host it for your own domain. If you'd rather just use it, the hosted instance at <a href="/">loondns.com</a> is free. Curious how it stacks up against the service you might be coming from? See <a href="/guides/duckdns-alternative">LoonDNS vs DuckDNS</a>.</p>

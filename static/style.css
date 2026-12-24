@@ -156,3 +156,85 @@ th { color: var(--muted); font-weight: 600; }
   header.site, footer.site { padding: 14px 16px; }
   main { padding: 24px 16px 48px; }
 }
+
+/* ---------- Blog ---------- */
+.blog-head { margin-bottom: 26px; }
+.blog-head h1 { margin: 0 0 6px; }
+.cat-chip {
+  display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--accent-strong);
+  background: var(--panel-2); border: 1px solid var(--border);
+  padding: 3px 9px; border-radius: 999px;
+}
+.post-meta { display: block; margin-top: 10px; color: var(--muted); font-size: .82rem; }
+
+.post-feature {
+  display: block; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 16px; padding: 26px; margin-bottom: 22px; text-decoration: none; color: inherit;
+  box-shadow: 0 2px 10px rgba(80,60,40,.06); transition: transform .12s, box-shadow .12s;
+}
+.post-feature:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(80,60,40,.10); text-decoration: none; }
+.post-feature h2 { margin: 12px 0 8px; color: var(--text); font-size: 1.6rem; }
+.post-feature p { margin: 0; color: var(--muted); }
+
+.post-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 16px; }
+.post-card {
+  display: block; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; text-decoration: none; color: inherit;
+  box-shadow: 0 1px 3px rgba(80,60,40,.05); transition: transform .12s, box-shadow .12s;
+}
+.post-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(80,60,40,.10); text-decoration: none; }
+.post-card h3 { margin: 10px 0 8px; color: var(--text); font-size: 1.12rem; line-height: 1.3; }
+.post-card p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+/* Article body */
+.article { max-width: 760px; }
+.article h1 { margin: 10px 0 6px; font-size: 2rem; line-height: 1.18; }
+.article h2 { margin: 34px 0 10px; font-size: 1.4rem; }
+.article h3 { margin: 22px 0 6px; font-size: 1.12rem; }
+.article p, .article li { font-size: 1.04rem; line-height: 1.7; }
+.article p.lead { font-size: 1.18rem; line-height: 1.6; color: var(--text); margin: 18px 0 8px; }
+.article ul { padding-left: 1.2em; }
+.article li { margin: 6px 0; }
+.article .snippet { font-size: .92rem; }
+
+figure.diagram { margin: 24px 0; text-align: center; }
+figure.diagram svg { width: 100%; height: auto; max-width: 760px; }
+figure.diagram figcaption { margin-top: 8px; color: var(--muted); font-size: .85rem; }
+
+.usecase-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 14px; margin: 22px 0; }
+.uc { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.uc-ico { font-size: 1.7rem; display: block; }
+.uc h3 { margin: 8px 0 4px; font-size: 1.02rem; }
+.uc p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+
+.table-wrap { overflow-x: auto; margin: 18px 0; }
+table.compare { width: 100%; border-collapse: collapse; }
+table.compare th, table.compare td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+table.compare thead th { color: var(--muted); font-weight: 700; font-size: .85rem; }
+table.compare td:nth-child(3), table.compare th:nth-child(3) { color: var(--accent-strong); }
+
+.cta-box {
+  margin: 30px 0 10px; background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px; text-align: center;
+}
+.cta-box .btn { display: inline-block; }
+
+/* Comments */
+.comments { max-width: 760px; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 24px; }
+.comments h2 { font-size: 1.2rem; margin: 0 0 16px; }
+.comment { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+.comment-author { font-weight: 700; color: var(--text); }
+.comment-body { margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.comment-form { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+.comment-form input[type=text], .comment-form textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong);
+  border-radius: 10px; background: var(--panel); color: var(--text); font: inherit;
+}
+.comment-form textarea { resize: vertical; }
+.hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+
+.related { max-width: 980px; margin-top: 40px; }
+.related h2 { font-size: 1.2rem; margin: 0 0 14px; }
+
+.row.spread { display: flex; justify-content: space-between; gap: 12px; }

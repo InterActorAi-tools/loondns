@@ -1,0 +1,61 @@
+<p class="lead">Here's a trick that feels like cheating: you can get a real, browser-trusted <b>wildcard</b> TLS certificate for everything you host at home — <code>*.you.loondns.com</code> — even on a dynamic IP behind a firewall with no inbound ports open. The magic is Let's Encrypt's <b>DNS-01</b> challenge, and LoonDNS is built for it.</p>
+
+<h2>Why DNS-01 (and not the usual way)</h2>
+<p>The common HTTP-01 challenge proves you own a name by serving a file on port 80 — which means opening a port, and it only works for one exact hostname, never a wildcard. <b>DNS-01</b> proves ownership a different way: you publish a special <code>TXT</code> record, Let's Encrypt reads it over DNS, and that's it. No open ports, and it's the <em>only</em> method that can issue a wildcard certificate.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 980 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DNS-01 flow: your client publishes a TXT record via LoonDNS, Let's Encrypt verifies it, and issues the certificate.">
+  <defs>
+    <marker id="ah2" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#3a9b8f"/></marker>
+  </defs>
+  <rect x="20" y="95" width="210" height="80" rx="14" fill="#fff" stroke="#e4d9c4"/>
+  <text x="125" y="130" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#3a2e26">Your ACME client</text>
+  <text x="125" y="152" text-anchor="middle" font-family="Arial" font-size="12" fill="#8a7d70">acme.sh / certbot</text>
+
+  <rect x="385" y="30" width="210" height="80" rx="14" fill="#fff" stroke="#e4d9c4"/>
+  <text x="490" y="62" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#a9663c">LoonDNS</text>
+  <text x="490" y="84" text-anchor="middle" font-family="monospace" font-size="12" fill="#8a7d70">_acme-challenge TXT</text>
+
+  <rect x="385" y="160" width="210" height="80" rx="14" fill="#fff" stroke="#e4d9c4"/>
+  <text x="490" y="192" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#3a2e26">Let's Encrypt</text>
+  <text x="490" y="214" text-anchor="middle" font-family="Arial" font-size="12" fill="#8a7d70">verifies &amp; issues</text>
+
+  <rect x="750" y="95" width="210" height="80" rx="14" fill="#fff" stroke="#e4d9c4"/>
+  <text x="855" y="130" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#3a2e26">Wildcard cert 🔐</text>
+  <text x="855" y="152" text-anchor="middle" font-family="monospace" font-size="12" fill="#8a7d70">*.you.loondns.com</text>
+
+  <line x1="230" y1="120" x2="378" y2="80" stroke="#3a9b8f" stroke-width="2.5" marker-end="url(#ah2)"/>
+  <text x="300" y="86" text-anchor="middle" font-family="Arial" font-size="11" fill="#8a7d70">1. publish TXT</text>
+  <line x1="490" y1="110" x2="490" y2="156" stroke="#3a9b8f" stroke-width="2.5" marker-end="url(#ah2)"/>
+  <text x="560" y="140" text-anchor="middle" font-family="Arial" font-size="11" fill="#8a7d70">2. reads it</text>
+  <line x1="595" y1="195" x2="748" y2="150" stroke="#3a9b8f" stroke-width="2.5" marker-end="url(#ah2)"/>
+  <text x="675" y="205" text-anchor="middle" font-family="Arial" font-size="11" fill="#8a7d70">3. issues cert</text>
+</svg>
+<figcaption>No open ports, no web server needed for validation — just a TXT record LoonDNS serves for you.</figcaption>
+</figure>
+
+<h2>Step 1 — get a name and an account token</h2>
+<p><a href="/login">Sign in</a>, claim <code>you.loondns.com</code>, and issue an <b>account-wide token</b> from the dashboard. That token can manage the challenge TXT record your ACME client will set.</p>
+
+<h2>Step 2 — publish the challenge TXT</h2>
+<p>LoonDNS exposes a tiny REST endpoint for the <code>_acme-challenge</code> record, so any client with a generic DNS hook can drive it:</p>
+<div class="snippet"># set the challenge record
+curl -X PUT "https://loondns.com/api/v1/hosts/you/txt" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"value":"THE_CHALLENGE_STRING"}'
+
+# clear it afterwards
+curl -X DELETE "https://loondns.com/api/v1/hosts/you/txt" \
+  -H "Authorization: Bearer YOUR_TOKEN"</div>
+
+<h2>Step 3 — issue the wildcard with acme.sh</h2>
+<p>Wrap those two calls in a small hook and point <a href="https://github.com/acmesh-official/acme.sh">acme.sh</a> at it. A minimal version:</p>
+<div class="snippet"># ~/loondns-hook.sh reads $1 (add|rm) and the challenge value
+acme.sh --issue -d you.loondns.com -d '*.you.loondns.com' \
+  --dns dns_loondns   # or your generic hook script</div>
+<p>Because the TTL is short (60s), validation usually succeeds on the first poll. You now hold a certificate that covers <b>every</b> subdomain of your name.</p>
+
+<h2>Step 4 — one cert, every service</h2>
+<p>Hand the wildcard to a reverse proxy (Caddy, Nginx Proxy Manager, Traefik) and give each service its own clean subdomain — <code>media.you.loondns.com</code>, <code>ha.you.loondns.com</code>, <code>git.you.loondns.com</code> — all trusted, all behind one certificate. Pair this with the <a href="/guides/dynamic-dns-use-cases">use-cases list</a> and your whole homelab gets proper HTTPS.</p>
+
+<p class="muted">New here? Start with <a href="/guides/what-is-dynamic-dns">what dynamic DNS is</a>, then <a href="/login">grab your free name</a>.</p>

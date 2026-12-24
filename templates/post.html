@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block description %}{{ post.desc }}{% endblock %}
+{% block og_image %}{{ settings.public_url }}/static/og/{{ post.slug }}.png{% endblock %}
+{% block head_extra %}
+<meta property="og:type" content="article">
+<link rel="alternate" type="application/rss+xml" title="LoonDNS Blog" href="/guides/feed.xml">
+<script type="application/ld+json">{{ jsonld|safe }}</script>
+{% endblock %}
+{% block content %}
+<article class="article">
+  <p class="muted" style="margin:0 0 10px"><a href="/guides">← Blog</a></p>
+  <span class="cat-chip">{{ post.category }}</span>
+  <h1>{{ post.title }}</h1>
+  <p class="post-meta">By the LoonDNS team · {{ post.date }} · {{ post.read }} min read</p>
+
+  {% include post.body %}
+
+  <div class="cta-box">
+    <b>Ready to try it?</b> LoonDNS is free and open source — claim a name and point it at home in under a minute.
+    <a class="btn" href="/login" style="margin-top:10px">Get your free name</a>
+  </div>
+</article>
+
+<section id="comments" class="comments">
+  <h2>{{ comments|length }} comment{% if comments|length != 1 %}s{% endif %}</h2>
+
+  {% for c in comments %}
+  <div class="comment">
+    <div class="comment-head"><span class="comment-author">{{ c.author }}</span>
+      <span class="muted"> · {{ c.created_at.strftime('%b %d, %Y') }}</span></div>
+    <div class="comment-body">{{ c.body }}</div>
+  </div>
+  {% else %}
+  <p class="muted">No comments yet — be the first to share your setup or ask a question.</p>
+  {% endfor %}
+
+  {% if settings.comments_enabled %}
+  <form class="comment-form" method="post" action="/guides/{{ post.slug }}/comments">
+    <input type="text" name="author" placeholder="Your name (optional)" maxlength="40" autocomplete="off">
+    <textarea name="body" rows="4" placeholder="Share your thoughts, your setup, or a question…" required maxlength="{{ settings.comment_max_len }}"></textarea>
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="row spread" style="align-items:center">
+      <span class="muted" style="font-size:.8rem">Comments are public and moderated. Be kind.</span>
+      <button class="btn" type="submit">Post comment</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="muted">Comments are closed on this post.</p>
+  {% endif %}
+</section>
+
+{% if related %}
+<section class="related">
+  <h2>Keep reading</h2>
+  <div class="post-grid">
+  {% for p in related %}
+    <a class="post-card" href="/guides/{{ p.slug }}">
+      <span class="cat-chip">{{ p.category }}</span>
+      <h3>{{ p.title }}</h3>
+      <p>{{ p.excerpt }}</p>
+    </a>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

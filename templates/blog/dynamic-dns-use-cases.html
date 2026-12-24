@@ -1,0 +1,25 @@
+<p class="lead">A single free dynamic DNS name is one of the highest-leverage things you can add to a home network. Here are ten things it unlocks — most of them in a few minutes.</p>
+
+<div class="usecase-grid">
+  <div class="uc"><span class="uc-ico">🎬</span><h3>1. Self-hosted media</h3><p>Reach Jellyfin, Plex or Emby from your phone or a friend's TV at <code>media.loondns.com</code> instead of memorising an IP.</p></div>
+  <div class="uc"><span class="uc-ico">🏡</span><h3>2. Home automation</h3><p>Open your <a href="/guides/home-assistant">Home Assistant</a> dashboard from anywhere, with real HTTPS, not a scary certificate warning.</p></div>
+  <div class="uc"><span class="uc-ico">🖥️</span><h3>3. SSH into home</h3><p><code>ssh you@home.loondns.com</code> works no matter what IP your ISP hands you this week.</p></div>
+  <div class="uc"><span class="uc-ico">🎮</span><h3>4. Game servers</h3><p>Host Minecraft, Valheim or a CS server and give friends a name that never changes, even when your IP does.</p></div>
+  <div class="uc"><span class="uc-ico">📷</span><h3>5. Security cameras</h3><p>Check your NVR or doorbell feed remotely without exposing a raw, forgettable address.</p></div>
+  <div class="uc"><span class="uc-ico">☁️</span><h3>6. Personal cloud</h3><p>Nextcloud, Immich or a Git server at your own name — your files, your box, your domain.</p></div>
+  <div class="uc"><span class="uc-ico">🖱️</span><h3>7. Remote desktop</h3><p>RDP or VNC back to the machine at home while you're travelling or at the office.</p></div>
+  <div class="uc"><span class="uc-ico">🔒</span><h3>8. Your own VPN</h3><p>WireGuard or Tailscale custom endpoints need a stable hostname — a DDNS name is perfect.</p></div>
+  <div class="uc"><span class="uc-ico">🪝</span><h3>9. Webhooks &amp; dev</h3><p>Receive Stripe/GitHub webhooks on a local dev box, or demo a work-in-progress to a client.</p></div>
+  <div class="uc"><span class="uc-ico">🔐</span><h3>10. Wildcard HTTPS</h3><p>One <a href="/guides/wildcard-letsencrypt-dynamic-ip">wildcard certificate</a> covers <code>*.you.loondns.com</code>, so every service gets its own clean subdomain.</p></div>
+</div>
+
+<h2>Why one name is usually enough</h2>
+<p>You don't need a separate account per service. Point <code>you.loondns.com</code> at home, then use a <a href="/guides/wildcard-letsencrypt-dynamic-ip">wildcard record</a> so <code>media.you.loondns.com</code>, <code>ha.you.loondns.com</code> and <code>git.you.loondns.com</code> all resolve to the same place. A reverse proxy (Caddy, Nginx Proxy Manager, Traefik) routes each subdomain to the right container.</p>
+
+<h2>What you need to get going</h2>
+<ul class="muted">
+  <li>A free LoonDNS name — <a href="/login">sign in</a> and claim one.</li>
+  <li>A way to keep it updated: your router's built-in DDNS, or a cron'd <code>curl</code>. See the <a href="/install">setup guide</a>.</li>
+  <li>A port forward (or a tunnel like Cloudflare Tunnel / Tailscale if you'd rather not open ports).</li>
+</ul>
+<p>New to all this? Start with <a href="/guides/what-is-dynamic-dns">what dynamic DNS is and why you need it</a>.</p>

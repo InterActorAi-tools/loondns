@@ -1,0 +1,16 @@
+<p class="lead">To reach Home Assistant from outside your network you need a stable name that follows your changing home IP — and ideally real HTTPS. LoonDNS gives you both, free.</p>
+
+<h2>1. Claim a name and grab a token</h2>
+<p><a href="/login">Sign in</a>, claim something like <code>home</code>, and copy the token shown in the <a href="/">dashboard</a>. Your dashboard will show the name as <b>live</b> once it has an IP.</p>
+
+<h2>2. Keep it pointed at your IP</h2>
+<p>The simplest way from inside Home Assistant is a <code>rest_command</code> in <code>configuration.yaml</code>, triggered by a time-pattern automation (say, hourly):</p>
+<div class="snippet">rest_command:
+  loondns_update:
+    url: "https://loondns.com/update?domains=home&token=YOUR_TOKEN"</div>
+<p>No IP in the URL — LoonDNS records the address the request comes from. Prefer to let your router do it? Any built-in <b>dyndns2</b> client works: server <code>loondns.com</code>, username anything, password your token. See the <a href="/install">full setup guide</a>.</p>
+
+<h2>3. Add HTTPS (optional but worth it)</h2>
+<p>Use Let's Encrypt <b>DNS-01</b> to get a certificate — even a wildcard — for <code>home.loondns.com</code> without opening port 80. Walkthrough: <a href="/guides/wildcard-letsencrypt-dynamic-ip">wildcard HTTPS on a dynamic IP</a>.</p>
+
+<p class="muted">New to dynamic DNS? Read <a href="/guides/what-is-dynamic-dns">what it is and why you need it</a> first.</p>

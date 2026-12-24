@@ -134,6 +134,21 @@ class AuditEvent(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class Comment(Base):
+    """A public comment on a blog post. Anonymous (display name only), posted
+    immediately but rate-limited + honeypot-guarded; admins can hide/delete.
+    Bodies are rendered escaped (Jinja autoescape) — never trusted as HTML."""
+    __tablename__ = "comments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    post_slug: Mapped[str] = mapped_column(String(80), index=True)
+    author: Mapped[str] = mapped_column(String(40))
+    body: Mapped[str] = mapped_column(Text)
+    ip: Mapped[str] = mapped_column(String(64), default="")
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class AbuseFlag(Base):
     """A name surfaced for human review by automated abuse detection.
 

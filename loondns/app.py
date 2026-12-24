@@ -27,11 +27,12 @@ def create_app() -> FastAPI:
     app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
     # Routers: import here so the app is fully configured before wiring.
-    from . import admin, api, auth, ops, web
+    from . import admin, api, auth, blog, ops, web
 
     app.include_router(api.router)      # /update, /nic/update, /api/v1/*
     app.include_router(auth.router)     # /login, /auth/*
     app.include_router(admin.router)    # /admin/*
+    app.include_router(blog.router)     # /guides (blog) + comments + feed
     app.include_router(ops.router)      # /metrics, /terms, /abuse
     app.include_router(web.router)      # /  and dashboard forms (last: owns "/")
 

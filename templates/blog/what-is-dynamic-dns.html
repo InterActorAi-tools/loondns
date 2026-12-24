@@ -1,0 +1,56 @@
+<p class="lead">Your internet provider hands your home a new IP address every so often — and the moment it changes, anything you were hosting at home becomes unreachable. <b>Dynamic DNS</b> (DDNS) is the small, clever fix: one memorable name that always points at wherever your connection is right now.</p>
+
+<h2>First, what does DNS even do?</h2>
+<p>DNS is the internet's phone book. When someone types <code>yourname.loondns.com</code>, their device asks a DNS server "what IP address is that?" and gets back something like <code>203.0.113.42</code>. The browser then connects to that address. Normally the answer is fixed — big websites sit on IPs that never move.</p>
+
+<h2>The problem: your home IP is a moving target</h2>
+<p>Home connections are different. To conserve addresses, ISPs lease you a <b>dynamic</b> IP that can change after a reboot, an outage, or just on a timer. Your router might be <code>203.0.113.42</code> today and <code>198.51.100.7</code> next week. Hard-code the old one anywhere and it silently breaks.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 980 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram: your home IP changes, an updater reports it to LoonDNS, and anyone resolving your name gets the current IP.">
+  <defs>
+    <marker id="ah" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#a9663c"/>
+    </marker>
+  </defs>
+  <!-- home -->
+  <rect x="20" y="70" width="250" height="160" rx="16" fill="#fff" stroke="#e4d9c4"/>
+  <text x="145" y="108" text-anchor="middle" font-family="Arial" font-size="34">🏠</text>
+  <text x="145" y="146" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#3a2e26">Your home</text>
+  <text x="145" y="176" text-anchor="middle" font-family="monospace" font-size="15" fill="#b05f33">203.0.113.42</text>
+  <text x="145" y="200" text-anchor="middle" font-family="Arial" font-size="13" fill="#8a7d70">…changes over time</text>
+  <!-- loondns -->
+  <rect x="365" y="70" width="250" height="160" rx="16" fill="#fff" stroke="#e4d9c4"/>
+  <rect x="365" y="70" width="250" height="40" rx="16" fill="#f1e7d6"/>
+  <text x="490" y="97" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="#a9663c">LoonDNS · ns1 / ns2</text>
+  <text x="490" y="150" text-anchor="middle" font-family="Arial" font-size="14" fill="#3a2e26">Always knows your</text>
+  <text x="490" y="172" text-anchor="middle" font-family="Arial" font-size="14" fill="#3a2e26">current IP</text>
+  <text x="490" y="205" text-anchor="middle" font-family="monospace" font-size="14" fill="#3a9b8f">yourname.loondns.com</text>
+  <!-- visitor -->
+  <rect x="710" y="70" width="250" height="160" rx="16" fill="#fff" stroke="#e4d9c4"/>
+  <text x="835" y="108" text-anchor="middle" font-family="Arial" font-size="34">🌍</text>
+  <text x="835" y="146" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#3a2e26">Anyone, anywhere</text>
+  <text x="835" y="176" text-anchor="middle" font-family="Arial" font-size="13" fill="#8a7d70">types your name,</text>
+  <text x="835" y="196" text-anchor="middle" font-family="Arial" font-size="13" fill="#8a7d70">reaches your server</text>
+  <!-- arrows -->
+  <line x1="275" y1="130" x2="358" y2="130" stroke="#a9663c" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="316" y="118" text-anchor="middle" font-family="Arial" font-size="12" fill="#8a7d70">updater</text>
+  <text x="316" y="150" text-anchor="middle" font-family="Arial" font-size="12" fill="#8a7d70">reports IP</text>
+  <line x1="620" y1="130" x2="703" y2="130" stroke="#a9663c" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="662" y="118" text-anchor="middle" font-family="Arial" font-size="12" fill="#8a7d70">resolves</text>
+  <text x="662" y="150" text-anchor="middle" font-family="Arial" font-size="12" fill="#8a7d70">to current IP</text>
+</svg>
+<figcaption>A tiny updater keeps LoonDNS pointed at your real IP; everyone else just uses the name.</figcaption>
+</figure>
+
+<h2>How dynamic DNS solves it</h2>
+<p>A dynamic DNS service gives you a name and a tiny way to say "my IP is now X." A small <b>updater</b> — your router, a cron job, or a one-line <code>curl</code> — checks in whenever your address changes and tells the DNS provider. The provider updates the record, and because the name's TTL (time-to-live) is short, the new IP is live within seconds. You share the <em>name</em>; the IP underneath can change all it likes.</p>
+
+<div class="snippet">curl "https://loondns.com/update?domains=yourname&token=YOUR_TOKEN"</div>
+<p>That single line — run on a schedule — is the whole trick. No IP in it at all: LoonDNS sees the address the request came from and records that.</p>
+
+<h2>Do you actually need it?</h2>
+<p>You need dynamic DNS any time you want to reach something at home from the outside world and you don't pay for a static IP. Common cases: a <a href="/guides/dynamic-dns-use-cases">home media server, game server, security cameras, SSH, or a personal cloud</a>. If you self-host anything, this is the missing piece.</p>
+
+<h2>Getting started with LoonDNS</h2>
+<p>LoonDNS is a free, open-source dynamic DNS service. <a href="/login">Sign in</a>, claim a name like <code>yourname.loondns.com</code>, and point it at home — manually, from your router, or with the curl line above. Want HTTPS too? See <a href="/guides/wildcard-letsencrypt-dynamic-ip">wildcard certificates on a dynamic IP</a>. New to the whole idea of running your own? The <a href="/guides/duckdns-alternative">LoonDNS vs DuckDNS</a> comparison is a good next read.</p>

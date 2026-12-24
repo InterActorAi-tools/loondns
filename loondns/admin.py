@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from . import dnscache
 from .auth import current_user
 from .db import get_session
-from .models import AbuseFlag, AuditEvent, Host, User
+from .models import AbuseFlag, AuditEvent, Comment, Host, User
 from .services import log_event
 from .web import flash, templates, _ctx
 
@@ -46,11 +46,43 @@ def admin_home(request: Request, q: str = "", session: Session = Depends(get_ses
         .limit(100)
         .all()
     )
+    comments = session.query(Comment).order_by(Comment.id.desc()).limit(60).all()
     return templates.TemplateResponse(
         request,
         "admin.html",
-        _ctx(request, user=admin, hosts=hosts, users=users, events=events, flags=flags, q=q),
+        _ctx(request, user=admin, hosts=hosts, users=users, events=events, flags=flags,
+             comments=comments, q=q),
     )
+
+
+@router.post("/comments/{comment_id}/delete")
+def delete_comment(comment_id: int, request: Request, session: Session = Depends(get_session)):
+    admin = _require_admin(request, session)
+    if admin is None:
+        return RedirectResponse("/", status_code=302)
+    c = session.get(Comment, comment_id)
+    if c:
+        slug = c.post_slug
+        session.delete(c)
+        log_event(session, user_id=admin.id, host="", action="admin.comment.delete", detail=slug)
+        flash(request, "Comment deleted.")
+    session.commit()
+    return RedirectResponse("/admin#comments", status_code=302)
+
+
+@router.post("/comments/{comment_id}/hide")
+def hide_comment(comment_id: int, request: Request, session: Session = Depends(get_session)):
+    admin = _require_admin(request, session)
+    if admin is None:
+        return RedirectResponse("/", status_code=302)
+    c = session.get(Comment, comment_id)
+    if c:
+        c.hidden = not c.hidden
+        log_event(session, user_id=admin.id, host="", action="admin.comment.hide",
+                  detail=f"{c.post_slug}:{c.hidden}")
+        flash(request, "Comment hidden." if c.hidden else "Comment shown.")
+    session.commit()
+    return RedirectResponse("/admin#comments", status_code=302)
 
 
 @router.post("/flags/{flag_id}/dismiss")

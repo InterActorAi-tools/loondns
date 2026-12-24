@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Blog{% endblock %}
+{% block description %}Guides and explainers on dynamic DNS, self-hosting, and getting the most out of LoonDNS — the free, open-source dynamic DNS service.{% endblock %}
+{% block head_extra %}<link rel="alternate" type="application/rss+xml" title="LoonDNS Blog" href="/guides/feed.xml">{% endblock %}
+{% block content %}
+<div class="blog-head">
+  <h1>The LoonDNS blog</h1>
+  <p class="sub">Dynamic DNS, self-hosting, and keeping your home services reachable — explained simply.
+    <a href="/guides/feed.xml" title="RSS feed">RSS</a></p>
+</div>
+
+{% set featured = posts[0] %}
+<a class="post-feature" href="/guides/{{ featured.slug }}">
+  <span class="cat-chip">{{ featured.category }}</span>
+  <h2>{{ featured.title }}</h2>
+  <p>{{ featured.excerpt }}</p>
+  <span class="post-meta">{{ featured.date }} · {{ featured.read }} min read{% if counts.get(featured.slug) %} · 💬 {{ counts[featured.slug] }}{% endif %}</span>
+</a>
+
+<div class="post-grid">
+{% for p in posts[1:] %}
+  <a class="post-card" href="/guides/{{ p.slug }}">
+    <span class="cat-chip">{{ p.category }}</span>
+    <h3>{{ p.title }}</h3>
+    <p>{{ p.excerpt }}</p>
+    <span class="post-meta">{{ p.date }} · {{ p.read }} min{% if counts.get(p.slug) %} · 💬 {{ counts[p.slug] }}{% endif %}</span>
+  </a>
+{% endfor %}
+</div>
+
+<p class="muted" style="margin-top:22px">Looking for a specific device? The <a href="/install">setup guide</a> covers 20+ clients.
+Ready to start? <a href="/login">Grab your free name →</a></p>
+{% endblock %}

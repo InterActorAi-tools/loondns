@@ -73,6 +73,30 @@
   </table>
 </div>
 
+<h2 id="comments">💬 Blog comments</h2>
+<div class="card">
+  {% if comments %}
+  <table>
+    <tr><th>When</th><th>Post</th><th>Author</th><th>Comment</th><th>IP</th><th></th></tr>
+    {% for c in comments %}
+    <tr{% if c.hidden %} class="muted"{% endif %}>
+      <td class="muted">{{ c.created_at.strftime('%m-%d %H:%M') if c.created_at else '' }}</td>
+      <td class="muted"><a href="/guides/{{ c.post_slug }}#comments">{{ c.post_slug }}</a></td>
+      <td>{{ c.author }}{% if c.hidden %} <span class="pill off">hidden</span>{% endif %}</td>
+      <td style="max-width:380px">{{ c.body[:200] }}{% if c.body|length > 200 %}…{% endif %}</td>
+      <td class="muted">{{ c.ip }}</td>
+      <td style="white-space:nowrap">
+        <form method="post" action="/admin/comments/{{ c.id }}/hide" style="display:inline"><button class="btn ghost small">{{ 'Show' if c.hidden else 'Hide' }}</button></form>
+        <form method="post" action="/admin/comments/{{ c.id }}/delete" style="display:inline" onsubmit="return confirm('Delete this comment?')"><button class="btn danger small">Delete</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No comments yet.</p>
+  {% endif %}
+</div>
+
 <h2>Recent activity</h2>
 <div class="card">
   <table>

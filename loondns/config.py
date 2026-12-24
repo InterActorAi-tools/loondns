@@ -132,6 +132,13 @@ class Settings:
         # Usernames (lowercase) that get the admin panel.
         self.admin_users: list[str] = _env_list("LOONDNS_ADMIN_USERS", "admin")
 
+        # Blog comments. Public, anonymous (display name only), posted
+        # immediately but rate-limited per IP and honeypot-guarded; admins
+        # moderate. Set LOONDNS_COMMENTS_ENABLED=0 to close commenting.
+        self.comments_enabled: bool = _env_bool("LOONDNS_COMMENTS_ENABLED", True)
+        self.comment_max_len: int = _env_int("LOONDNS_COMMENT_MAX_LEN", 2000)
+        self.comments_per_hour_per_ip: int = _env_int("LOONDNS_COMMENTS_PER_HOUR", 6)
+
         # Abuse limits.
         self.max_hosts_per_user: int = _env_int("LOONDNS_MAX_HOSTS_PER_USER", 25)
         self.registrations_per_hour: int = _env_int("LOONDNS_REGISTRATIONS_PER_HOUR", 10)

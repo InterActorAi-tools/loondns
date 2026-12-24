@@ -24,6 +24,7 @@
 
   <link rel="stylesheet" href="/static/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🐦</text></svg>">
+  {% block head_extra %}{% endblock %}
 </head>
 <body>
   <header class="site">
@@ -33,6 +34,7 @@
     </a>
     <nav>
       <a class="navlink" href="/install">Setup</a>
+      <a class="navlink" href="/guides">Blog</a>
       <a class="navlink" href="/check">Check</a>
       <a class="navlink" href="/spec">API</a>
       <a class="navlink" href="/faq">FAQ</a>
@@ -57,7 +59,7 @@
   <footer class="site">
     <span>LoonDNS — dynamic DNS that always finds its way home.</span>
     <span class="footlinks">
-      <a href="/install">Setup</a> · <a href="/guides">Guides</a> · <a href="/check">Check</a> ·
+      <a href="/install">Setup</a> · <a href="/guides">Blog</a> · <a href="/check">Check</a> ·
       <a href="/spec">API</a> · <a href="/faq">FAQ</a> · <a href="/status">Status</a> ·
       <a href="/terms">Terms</a> · <a href="/abuse">Abuse</a>
     </span>

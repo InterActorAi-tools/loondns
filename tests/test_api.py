@@ -144,14 +144,45 @@ def test_seo_robots_sitemap_and_meta():
     assert 'property="og:image"' in home and "application/ld+json" in home
 
 
-def test_guides_pages():
+def test_blog_index_and_posts():
     c = TestClient(app)
     idx = c.get("/guides")
-    assert idx.status_code == 200 and "DuckDNS" in idx.text
-    g = c.get("/guides/duckdns-alternative")
-    assert g.status_code == 200 and "DuckDNS alternative" in g.text
+    assert idx.status_code == 200 and "dynamic DNS" in idx.text
+    p = c.get("/guides/duckdns-alternative")
+    assert p.status_code == 200 and "DuckDNS" in p.text
+    assert "application/ld+json" in p.text          # JSON-LD article schema
+    assert c.get("/guides/what-is-dynamic-dns").status_code == 200
     assert c.get("/guides/nope-not-real", follow_redirects=False).status_code == 302
+    # sitemap + RSS
     assert "/guides/duckdns-alternative" in c.get("/sitemap.xml").text
+    feed = c.get("/guides/feed.xml")
+    assert feed.status_code == 200 and "<rss" in feed.text
+    # /blog redirects to /guides
+    assert c.get("/blog", follow_redirects=False).status_code == 301
+
+
+def test_blog_comments_and_moderation():
+    import re
+    c = TestClient(app)
+    slug = "what-is-dynamic-dns"
+    r = c.post(f"/guides/{slug}/comments",
+               data={"author": "Dana", "body": "Clear explainer, thanks!"}, follow_redirects=False)
+    assert r.status_code == 302
+    page = c.get(f"/guides/{slug}").text
+    assert "Clear explainer" in page and "Dana" in page
+    # honeypot: a filled 'website' field is silently dropped
+    c.post(f"/guides/{slug}/comments",
+           data={"author": "Bot", "body": "spammy text here", "website": "http://x"}, follow_redirects=False)
+    assert "spammy text here" not in c.get(f"/guides/{slug}").text
+    # empty body rejected
+    c.post(f"/guides/{slug}/comments", data={"author": "X", "body": "   "}, follow_redirects=False)
+    # admin can delete
+    admin = make_client("admin")
+    adm = admin.get("/admin").text
+    m = re.search(r"/admin/comments/(\d+)/delete", adm)
+    assert m, "comment not listed in admin"
+    admin.post(f"/admin/comments/{m.group(1)}/delete", follow_redirects=False)
+    assert "Clear explainer" not in c.get(f"/guides/{slug}").text
 
 
 def test_dashboard_name_health_badges():

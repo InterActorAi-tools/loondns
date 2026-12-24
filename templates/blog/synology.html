@@ -1,0 +1,20 @@
+<p class="lead">Keep your Synology NAS reachable at a name that follows your home IP, for free. DSM has built-in support for custom dynamic DNS providers, so there's nothing to install.</p>
+
+<h2>1. Claim a LoonDNS name</h2>
+<p><a href="/login">Sign in</a>, claim a name (e.g. <code>nas</code>), and copy its token from the <a href="/">dashboard</a>.</p>
+
+<h2>2. Add LoonDNS as a custom provider in DSM</h2>
+<p>Go to <b>Control Panel → External Access → DDNS → Add → Customize provider</b>, then set the Query URL:</p>
+<div class="snippet">https://loondns.com/update?domains=__HOSTNAME__&token=__PASSWORD__&ip=__MYIP__</div>
+<p>DSM substitutes those <code>__PLACEHOLDERS__</code> automatically.</p>
+
+<h2>3. Create the DDNS entry</h2>
+<p>Add a DDNS record using the provider you just defined:</p>
+<ul class="muted">
+  <li><b>Hostname:</b> your LoonDNS name, e.g. <code>nas</code></li>
+  <li><b>Username:</b> anything (it's ignored)</li>
+  <li><b>Password / Key:</b> your LoonDNS token</li>
+</ul>
+<p>DSM will test it immediately and then keep the record current whenever your IP changes. You can confirm it resolves on the <a href="/check">check page</a>.</p>
+
+<p class="muted">Parameters are documented in the <a href="/spec">API spec</a>; more clients in the <a href="/install">setup guide</a>.</p>
