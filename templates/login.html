@@ -1,30 +1,124 @@
 {% extends "base.html" %}
 {% block title %}Sign in{% endblock %}
 {% block content %}
-<h1>Sign in</h1>
-<p class="sub">Sign in to claim names and manage your dynamic DNS.</p>
+<style>
+  /* Full-bleed immersive hero (breaks out of main's max-width) */
+  .lg-wrap{
+    position:relative; width:100vw; margin-left:calc(-50vw + 50%);
+    min-height:calc(100vh - 128px); overflow:hidden;
+    display:flex; align-items:center; justify-content:center; padding:48px 20px;
+  }
+  /* Drifting lake-at-dusk mesh background */
+  .lg-bg{position:absolute; inset:-20%; z-index:0;
+    background:
+      radial-gradient(42% 42% at 18% 28%, rgba(47,143,143,.45), transparent 60%),
+      radial-gradient(40% 40% at 82% 22%, rgba(201,154,90,.42), transparent 60%),
+      radial-gradient(48% 48% at 72% 82%, rgba(169,102,60,.40), transparent 62%),
+      radial-gradient(44% 44% at 26% 80%, rgba(90,169,154,.38), transparent 60%),
+      var(--bg);
+    filter:saturate(1.05); animation:lg-drift 24s ease-in-out infinite alternate;
+  }
+  @keyframes lg-drift{
+    0%{transform:translate3d(-2%,-1%,0) scale(1.05) rotate(0deg);}
+    100%{transform:translate3d(2%,2%,0) scale(1.12) rotate(6deg);}
+  }
 
-<div class="card" style="max-width:420px">
-  {% if settings.github_enabled %}
-    <a class="btn" style="width:100%;text-align:center" href="/auth/github">Continue with GitHub</a>
-  {% endif %}
-  {% if settings.google_enabled %}
-    <a class="btn ghost" style="width:100%;text-align:center;margin-top:10px" href="/auth/google">Continue with Google</a>
-  {% endif %}
+  .lg-card{
+    position:relative; z-index:1; width:100%; max-width:430px; text-align:center;
+    background:rgba(255,253,247,.74); backdrop-filter:blur(16px) saturate(1.1);
+    -webkit-backdrop-filter:blur(16px) saturate(1.1);
+    border:1px solid rgba(255,255,255,.65); border-radius:24px;
+    padding:40px 34px 30px;
+    box-shadow:0 24px 70px rgba(74,51,30,.22), inset 0 1px 0 rgba(255,255,255,.7);
+    animation:lg-rise .55s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes lg-rise{from{opacity:0; transform:translateY(16px) scale(.98);} to{opacity:1; transform:none;}}
 
-  {% if settings.dev_login %}
-    {% if settings.github_enabled or settings.google_enabled %}<p class="muted" style="text-align:center;margin:16px 0 8px">or</p>{% endif %}
-    <form method="post" action="/auth/dev">
-      <label class="muted" style="font-size:.85rem">Dev login (local only)</label>
+  /* Ripple mark — a loon on the water */
+  .lg-mark{position:relative; width:84px; height:84px; margin:0 auto 18px;}
+  .lg-pebble{position:absolute; inset:34px; border-radius:50%;
+    background:linear-gradient(135deg,#2f8f8f,#5aa99a 40%,#c99a5a 72%,#a9663c);
+    box-shadow:0 6px 16px rgba(47,143,143,.4); animation:lg-float 4s ease-in-out infinite;}
+  .lg-ring{position:absolute; inset:0; border-radius:50%; border:2px solid rgba(47,143,143,.5);
+    animation:lg-ripple 3s ease-out infinite;}
+  .lg-ring:nth-child(2){animation-delay:1s;} .lg-ring:nth-child(3){animation-delay:2s;}
+  @keyframes lg-ripple{0%{transform:scale(.4); opacity:.8;} 100%{transform:scale(1.2); opacity:0;}}
+  @keyframes lg-float{0%,100%{transform:translateY(0);} 50%{transform:translateY(-5px);}}
+
+  .lg-title{font-size:1.75rem; font-weight:800; letter-spacing:-.02em; margin:0 0 6px;}
+  .lg-sub{color:var(--muted); margin:0 0 26px; font-size:.95rem;}
+
+  .lg-btns{display:flex; flex-direction:column; gap:12px;}
+  .lg-btn{display:flex; align-items:center; justify-content:center; gap:11px;
+    padding:13px 16px; border-radius:13px; font-weight:650; font-size:.98rem;
+    border:1px solid transparent; cursor:pointer; text-decoration:none; transition:transform .12s, box-shadow .12s, filter .12s;}
+  .lg-btn:hover{transform:translateY(-2px); text-decoration:none; box-shadow:0 10px 24px rgba(74,51,30,.18);}
+  .lg-btn svg{flex:0 0 auto;}
+  .lg-gh{background:#1f2328; color:#fff;}
+  .lg-gh:hover{color:#fff; filter:brightness(1.12);}
+  .lg-gg{background:#fff; color:#3c4043; border-color:#dadce0; box-shadow:0 1px 2px rgba(60,64,67,.12);}
+  .lg-gg:hover{color:#3c4043;}
+
+  .lg-chips{margin-top:22px; color:var(--muted); font-size:.78rem; line-height:1.7;}
+  .lg-err{background:#fbe9e4; border:1px solid #eec3b8; color:#a8402d; border-radius:11px;
+    padding:9px 12px; font-size:.85rem; margin-bottom:18px;}
+
+  .lg-dev{margin-top:20px; padding-top:18px; border-top:1px dashed var(--border-strong);}
+  .lg-dev input{background:#fffefb;}
+
+  @media (prefers-reduced-motion: reduce){
+    .lg-bg,.lg-pebble,.lg-ring,.lg-card{animation:none;}
+    .lg-ring{display:none;}
+  }
+  @media (max-width:520px){ .lg-card{padding:32px 22px 24px;} .lg-wrap{min-height:calc(100vh - 150px);} }
+</style>
+
+<div class="lg-wrap">
+  <div class="lg-bg"></div>
+  <div class="lg-card">
+    <div class="lg-mark">
+      <span class="lg-ring"></span><span class="lg-ring"></span><span class="lg-ring"></span>
+      <span class="lg-pebble"></span>
+    </div>
+    <h1 class="lg-title">Welcome to <span class="gradient-text">LoonDNS</span></h1>
+    <p class="lg-sub">Free dynamic DNS — sign in to claim your name.</p>
+
+    {% if request.query_params.get('error') == 'suspended' %}
+      <div class="lg-err">That account is suspended. Contact {{ settings.abuse_email }} if you think this is a mistake.</div>
+    {% elif request.query_params.get('error') %}
+      <div class="lg-err">Something went wrong signing in. Please try again.</div>
+    {% endif %}
+
+    {% if settings.github_enabled or settings.google_enabled %}
+    <div class="lg-btns">
+      {% if settings.github_enabled %}
+      <a class="lg-btn lg-gh" href="/auth/github">
+        <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        Continue with GitHub
+      </a>
+      {% endif %}
+      {% if settings.google_enabled %}
+      <a class="lg-btn lg-gg" href="/auth/google">
+        <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if settings.dev_login %}
+    <form class="lg-dev" method="post" action="/auth/dev">
+      <label class="muted" style="font-size:.8rem">Dev login (local only)</label>
       <div class="row tight" style="margin-top:6px">
         <input class="grow" type="text" name="username" placeholder="username" autofocus>
         <button class="btn ghost" type="submit">Enter</button>
       </div>
     </form>
-    <p class="muted" style="font-size:.78rem;margin-top:10px">Dev login is enabled. Disable it
-      (<code>LOONDNS_DEV_LOGIN=0</code>) before going public.</p>
-  {% elif not settings.github_enabled and not settings.google_enabled %}
-    <p class="muted">No login method is configured. Set GitHub or Google OAuth credentials, or enable dev login.</p>
-  {% endif %}
+    {% elif not settings.github_enabled and not settings.google_enabled %}
+      <p class="muted">No login method is configured.</p>
+    {% endif %}
+
+    <div class="lg-chips">Free forever · Unlimited names · Wildcard &amp; IPv6 · Auto HTTPS</div>
+  </div>
 </div>
 {% endblock %}

@@ -1,5 +1,7 @@
 # LoonDNS
 
+[![tests](https://github.com/InterActorAi-tools/loondns/actions/workflows/ci.yml/badge.svg)](https://github.com/InterActorAi-tools/loondns/actions/workflows/ci.yml)
+
 Self-hosted dynamic DNS. It runs its own authoritative DNS server that answers
 straight from the application database (no PowerDNS, no zone files, no reload),
 behind a web dashboard and three update protocols. This is the code that runs
