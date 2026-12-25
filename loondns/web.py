@@ -28,6 +28,14 @@ _TEMPLATE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "templa
 templates = Jinja2Templates(directory=_TEMPLATE_DIR)
 templates.env.globals["fqdn"] = fqdn
 
+# Cache-bust static assets off the stylesheet's mtime so a new deploy
+# (rebuilt image = fresh mtime) always serves the current CSS/JS.
+try:
+    _css_path = os.path.join(os.path.dirname(_TEMPLATE_DIR), "static", "style.css")
+    templates.env.globals["asset_v"] = str(int(os.path.getmtime(_css_path)))
+except OSError:
+    templates.env.globals["asset_v"] = "1"
+
 router = APIRouter()
 
 
