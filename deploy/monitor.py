@@ -15,6 +15,7 @@ import os
 import socket
 import ssl
 import subprocess
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -24,6 +25,11 @@ NS1 = os.environ.get("LOONDNS_MON_NS1", "158.101.208.191")
 NS2 = os.environ.get("LOONDNS_MON_NS2", "192.3.105.44")
 HEALTH = os.environ.get("LOONDNS_MON_HEALTH", f"health.{DOMAIN}")
 CERT_WARN_DAYS = int(os.environ.get("LOONDNS_MON_CERT_DAYS", "14"))
+# A nameserver check retries before it's declared down, so a single dropped
+# UDP packet on a long inter-datacenter path doesn't page. A genuinely-down NS
+# still fails every try (a few seconds total — well within one monitor cycle).
+NS_TRIES = int(os.environ.get("LOONDNS_MON_NS_TRIES", "3"))
+NS_RETRY_GAP = float(os.environ.get("LOONDNS_MON_NS_RETRY_GAP", "2"))
 STATE = os.environ.get("LOONDNS_MON_STATE", "/var/lib/loondns-monitor/state.json")
 HOST = socket.gethostname()
 
@@ -44,8 +50,15 @@ def check_domain_global():
 
 
 def check_ns(ip: str):
-    r = dig([f"@{ip}", HEALTH, "TXT"])
-    return ('"ok"' in r), (r or "no response")
+    last = "no response"
+    for attempt in range(NS_TRIES):
+        r = dig([f"@{ip}", HEALTH, "TXT"])
+        if '"ok"' in r:
+            return True, r
+        last = r or "no response"
+        if attempt < NS_TRIES - 1:
+            time.sleep(NS_RETRY_GAP)
+    return False, f"{last} (failed {NS_TRIES} tries)"
 
 
 def check_cert():
